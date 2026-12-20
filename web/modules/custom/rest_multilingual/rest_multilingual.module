@@ -90,10 +90,10 @@ function rest_multilingual_base_languages(): void {
 
 function rest_multilingual_setup(): void {
   rest_multilingual_base_languages();
-  // Tourists in Czech restaurants read English and German most; add others
+  // Spanish is the second language most US restaurants offer; add others
   // in Configuration > Regional and language > Languages.
   if (count(\Drupal::languageManager()->getLanguages()) < 2) {
-    foreach (['en', 'de'] as $code) {
+    foreach (['es'] as $code) {
       if (!ConfigurableLanguage::load($code) && \Drupal::languageManager()->getDefaultLanguage()->getId() !== $code) {
         ConfigurableLanguage::createFromLangcode($code)->save();
       }

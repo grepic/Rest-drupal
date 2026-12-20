@@ -10,11 +10,11 @@ chmod -R u+w web/sites/default || true
 $DRUSH site:install minimal --db-url="$DB" -y --account-pass=admin --site-name="Rest Test"
 $DRUSH recipe ../recipes/rest_restaurant_group
 $DRUSH en -y rest_security
-# Languages: /de/… and /de/jsonapi/… need the language path processor.
+# Languages: /es/… and /es/jsonapi/… need the language path processor.
 $DRUSH php:eval 'if (!\Drupal::getContainer()->has("path_processor_language")) { throw new \RuntimeException("Language prefixes are off: the site is not multilingual."); }'
 test "$($DRUSH cget system.theme default --format=string)" = "rest_base"
 $DRUSH php:script tests/smoke.php
 # The everything recipe applies on top of a group site without errors.
 $DRUSH recipe ../recipes/rest_full
-$DRUSH pm:list --type=module --status=enabled --format=list | grep -c "^rest_" | grep -qx 17
+$DRUSH pm:list --type=module --status=enabled --format=list | grep -c "^rest_" | grep -qx 20
 echo "All restaurant checks passed."

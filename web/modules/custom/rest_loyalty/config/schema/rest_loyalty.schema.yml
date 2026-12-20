@@ -1,0 +1,16 @@
+rest_loyalty.settings:
+  type: config_object
+  label: 'Rewards program'
+  mapping:
+    name:
+      type: label
+      label: 'Program name'
+    text:
+      type: text
+      label: 'What guests get'
+    url:
+      type: uri
+      label: 'Join link'
+    terms_url:
+      type: uri
+      label: 'Terms link'

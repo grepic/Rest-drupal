@@ -5,3 +5,10 @@ rest_core.features:
     _title: 'Restaurant Site features'
   requirements:
     _permission: 'administer modules'
+rest_core.market:
+  path: '/admin/config/restaurant/market'
+  defaults:
+    _form: '\Drupal\rest_core\Form\MarketForm'
+    _title: 'Restaurant market'
+  requirements:
+    _permission: 'administer site configuration'

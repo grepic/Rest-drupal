@@ -1,7 +1,6 @@
 name: Rest Vouchers
 type: module
-description: Gift vouchers with price and validity, ordered through the inquiry form
-  or an outside shop.
+description: 'Gift cards: eGift and physical cards or experience vouchers, sold through your Toast, Square or Clover gift card page or the inquiry form, with a balance link.'
 package: Restaurant Site
 core_version_requirement: ^11
 dependencies:

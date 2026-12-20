@@ -1,0 +1,10 @@
+name: Rest Loyalty
+type: module
+description: 'Rewards program: what guests earn, a Join button to your POS loyalty sign-up (Toast, Square, Thanx, Punchh) and the program terms, on every venue page.'
+package: Restaurant Site
+core_version_requirement: ^11
+configure: rest_loyalty.settings
+dependencies:
+- rest_core:rest_core
+- rest_venues:rest_venues
+rest_group: Marketing

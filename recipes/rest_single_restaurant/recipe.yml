@@ -1,9 +1,13 @@
 name: Single restaurant
-description: 'One venue with menus, daily menu, table reservations, gift vouchers, delivery links and analytics.'
+description: 'One US restaurant: menus with prices, allergens and calories, online ordering and delivery links, reservations or waitlist, gift cards, reviews, rewards and analytics.'
 type: Site
 recipes:
 - rest_base
 install:
 - rest_vouchers
 - rest_ordering
+- rest_reviews
+- rest_loyalty
+- rest_events
+- rest_newsletter
 - rest_analytics

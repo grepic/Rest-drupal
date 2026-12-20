@@ -1,7 +1,7 @@
 <?php
 /**
  * Validates a reservation or inquiry. Plain PHP with no WordPress calls, so
- * it is unit-tested on its own and shared with the WordPress starter.
+ * it is unit-tested on its own and shared with the Drupal starter.
  *
  * @package Drupal\rest_reservations
  */
@@ -10,7 +10,7 @@ namespace Drupal\rest_reservations;
 
 final class Request {
 
-	public const TYPES = array( 'table', 'voucher', 'rental', 'apartment', 'other' );
+	public const TYPES = array( 'table', 'voucher', 'rental', 'catering', 'apartment', 'other' );
 
 	/** Minimum seconds between showing the form and sending it. */
 	public const MIN_SECONDS = 3;
@@ -48,7 +48,7 @@ final class Request {
 		if ( '' !== $data['phone'] && ! preg_match( '/^\+?[\d\s().\/-]{6,}$/', $data['phone'] ) ) {
 			$errors['phone'] = 'phone_invalid';
 		}
-		$needs_date = in_array( $data['type'], array( 'table', 'rental', 'apartment' ), true );
+		$needs_date = in_array( $data['type'], array( 'table', 'rental', 'catering', 'apartment' ), true );
 		if ( $needs_date ) {
 			$d = \DateTimeImmutable::createFromFormat( '!Y-m-d', $data['date'] );
 			if ( ! $d || $d->format( 'Y-m-d' ) !== $data['date'] ) {

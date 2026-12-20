@@ -75,7 +75,7 @@ $ok($titles === ['Main menu', 'Today'], 'current menus for venue: ' . json_encod
 $build = $etm->getViewBuilder('node')->view($bistro, 'full');
 $html = (string) \Drupal::service('renderer')->renderInIsolation($build);
 $order = [];
-foreach (['Menus', 'Book a table', 'Gift vouchers', 'Private events and venue hire', 'Stay with us', 'Discover our other venues'] as $h) {
+foreach (['Menus', 'Book a table', 'Gift cards', 'Private dining & events', 'Stay with us', 'Discover our other venues'] as $h) {
   $pos = strpos($html, ">$h</h2>");
   $ok($pos !== FALSE, "venue section: $h");
   $order[] = $pos;
@@ -127,7 +127,7 @@ $ok((bool) $etm->getStorage('node_type')->load('rest_apartment'), 'apartments ba
 foreach (['rest_dish', 'rest_event', 'rest_notice', 'rest_job'] as $t) {
   $ok((bool) $etm->getStorage('node_type')->load($t), "node type $t");
 }
-foreach (['field_venue_order_wolt', 'field_venue_booking_url', 'field_venue_pickup_hours', 'field_dish_allergens', 'field_notice_banner'] as $f) {
+foreach (['field_venue_order_online', 'field_venue_order_doordash', 'field_venue_order_ubereats', 'field_venue_order_grubhub', 'field_venue_waitlist_url', 'field_venue_curbside', 'field_venue_booking_url', 'field_venue_pickup_hours', 'field_dish_allergens', 'field_notice_banner'] as $f) {
   $ok((bool) $etm->getStorage('field_storage_config')->load("node.$f"), "field $f");
 }
 $ok(!$etm->getStorage('view')->load('rest_dish') && !$etm->getStorage('view')->load('rest_notice'), 'no listing of dishes or notices');
@@ -137,8 +137,19 @@ $mk(['type' => 'rest_dish', 'title' => 'Svíčková', 'field_dish_menu' => $main
 $mk(['type' => 'rest_dish', 'title' => 'Garlic soup', 'field_dish_menu' => $main->id(), 'field_dish_section' => 'Soups', 'field_dish_price' => '79 Kč', 'field_dish_diet' => 'vegetarian', 'field_dish_allergens' => '1, 7', 'field_dish_weight' => 1]);
 $groups = rest_dishes_for_menu((int) $main->id());
 $ok(array_keys($groups) === ['Soups', 'Mains'], 'dishes grouped in order: ' . json_encode(array_keys($groups)));
+// A Czech site keeps the 14 EU allergens as numbers with a legend.
+\Drupal::configFactory()->getEditable('rest_core.settings')->set('market', 'cz')->save();
 $html = (string) \Drupal::service('renderer')->renderInIsolation($etm->getViewBuilder('node')->view($main, 'full'));
-$ok(str_contains($html, 'Svíčková') && str_contains($html, '289 Kč') && str_contains($html, '1, 3, 7, 9') && str_contains($html, 'Celery'), 'menu page lists dishes, prices and allergen legend');
+$ok(str_contains($html, 'Svíčková') && str_contains($html, '289 Kč') && str_contains($html, '1, 3, 7, 9') && str_contains($html, 'Celery'), 'EU market: dishes, prices and allergen legend');
+\Drupal::configFactory()->getEditable('rest_core.settings')->set('market', 'us')->save();
+$ok(rest_core_market()['currency'] === 'USD', 'US market by default');
+$dinner = $mk(['type' => 'rest_menu', 'title' => 'Dinner', 'field_menu_kind' => 'dinner', 'field_menu_served' => 'Daily 5–10pm']);
+$mk(['type' => 'rest_dish', 'title' => 'Tuna tartare', 'field_dish_menu' => $dinner->id(), 'field_dish_section' => 'Raw bar', 'field_dish_price' => '$18', 'field_dish_allergens' => 'fish, soy, sesame', 'field_dish_calories' => 420, 'field_dish_raw' => 1, 'field_dish_diet' => 'dairy_free']);
+$html = (string) \Drupal::service('renderer')->renderInIsolation($etm->getViewBuilder('node')->view($dinner, 'full'));
+$ok(str_contains($html, 'Contains: Fish, Soy, Sesame') && str_contains($html, 'Tuna tartare*') && str_contains($html, '420 cal') && str_contains($html, 'Dairy free'), 'US menu: allergens as words, raw mark, calories, diet');
+$ok(str_contains($html, 'undercooked') && str_contains($html, '2,000 calories a day') && str_contains($html, 'food allergy') && !str_contains($html, 'Celery'), 'US menu: advisories, no EU legend');
+$item = rest_seo_graph($dinner, FALSE)[0]['hasMenuSection'][0]['hasMenuItem'][0] ?? [];
+$ok(($item['offers']['price'] ?? '') === '18.00' && ($item['offers']['priceCurrency'] ?? '') === 'USD' && ($item['nutrition']['calories'] ?? '') === '420 calories', 'US menu structured data: USD and calories');
 
 $mk(['type' => 'rest_event', 'title' => 'Wine tasting', 'field_event_venue' => $bistro->id(), 'field_event_start' => gmdate('Y-m-d\TH:i:s', time() + 7 * 86400), 'field_event_price' => '590 Kč']);
 $mk(['type' => 'rest_event', 'title' => 'Past jazz night', 'field_event_venue' => $bistro->id(), 'field_event_start' => '2001-01-01T19:00:00']);
@@ -149,24 +160,42 @@ $top = [];
 rest_notices_page_top($top);
 $ok(str_contains((string) \Drupal::service('renderer')->renderInIsolation($top), 'Closed for Christmas Eve'), 'banner on every page');
 
-$bistro->set('field_venue_order_wolt', 'https://wolt.com/cs/cze/prague/restaurant/bistro-nord')->set('field_venue_pickup_hours', 'Daily 11–21')->save();
+$bistro->set('field_venue_order_online', 'https://order.toasttab.com/online/bistro')->set('field_venue_order_doordash', 'https://www.doordash.com/store/bistro-1')->set('field_venue_curbside', 1)->set('field_venue_pickup_hours', 'Daily 11am–9pm')->save();
 $build = $etm->getViewBuilder('node')->view($bistro, 'full');
 $html = (string) \Drupal::service('renderer')->renderInIsolation($build);
-foreach (['Holiday hours', 'Delivery and takeaway', 'Coming up'] as $h) {
+foreach (['Holiday hours', 'Order pickup and delivery', 'Coming up'] as $h) {
   $ok(str_contains($html, ">$h</h2>"), "venue section: $h");
 }
-$ok(strpos($html, '>Holiday hours</h2>') < strpos($html, '>Menus</h2>') && strpos($html, '>Coming up</h2>') < strpos($html, '>Gift vouchers</h2>'), 'new sections in place');
-$ok(str_contains($html, 'Order on Wolt') && str_contains($html, 'Wine tasting') && str_contains($html, 'name="website"'), 'order button, event and booking form');
+$ok(strpos($html, '>Holiday hours</h2>') < strpos($html, '>Menus</h2>') && strpos($html, '>Coming up</h2>') < strpos($html, '>Gift cards</h2>'), 'new sections in place');
+$ok(str_contains($html, 'Order online for pickup') && str_contains($html, 'Delivery with DoorDash') && strpos($html, 'Order online for pickup') < strpos($html, 'Delivery with DoorDash') && str_contains($html, 'Curbside pickup available.') && str_contains($html, 'Wine tasting') && str_contains($html, 'name="website"'), 'own ordering first, then DoorDash; curbside; event and booking form');
+$g = rest_seo_graph($bistro, FALSE)[0];
+$ok(($g['potentialAction']['@type'] ?? '') === 'OrderAction' && count($g['potentialAction']['target']) === 2, 'OrderAction in structured data');
 $bistro->set('field_venue_booking_url', 'https://booking.example/bistro')->save();
 $html = (string) \Drupal::service('renderer')->renderInIsolation($etm->getViewBuilder('node')->view($bistro, 'full'));
 $ok(str_contains($html, 'https://booking.example/bistro') && !str_contains($html, 'name="website"'), 'outside booking link replaces the form');
+$ok((rest_seo_graph($bistro, FALSE)[0]['acceptsReservations'] ?? '') === 'https://booking.example/bistro', 'booking link in structured data');
+
+// 8b. Catering, reviews, rewards (US).
+$cat = $mk(['type' => 'rest_catering', 'title' => 'Taco bar', 'field_catering_serves' => '10–12 people', 'field_catering_price' => '$18 per person', 'field_catering_lead_time' => '48 hours']);
+$quote = $mk(['type' => 'rest_review', 'title' => 'Best brunch in town', 'field_review_guest' => 'Ana P.', 'field_review_venue' => $bistro->id()]);
+$ok(!$quote->isPublished(), 'guest quote without consent stays unpublished');
+$quote->set('field_review_consent', 1)->setPublished()->save();
+$ok($quote->isPublished(), 'guest quote with consent can be published');
+$bistro->set('field_venue_review_google', 'https://g.page/r/abc/review')->set('field_venue_review_yelp', 'https://phish.example/yelp')->save();
+\Drupal::configFactory()->getEditable('rest_loyalty.settings')->set('url', 'https://bistro.toasttab.com/rewards')->set('text', 'Earn a point for every dollar.')->save();
+$html = (string) \Drupal::service('renderer')->renderInIsolation($etm->getViewBuilder('node')->view($bistro, 'full'));
+$ok(str_contains($html, '>Catering</h2>') && str_contains($html, 'Serves 10–12 people') && str_contains($html, 'Ask about catering'), 'catering section with inquiry');
+$ok(str_contains($html, 'Ana P.') && str_contains($html, 'Review us on Google') && !str_contains($html, 'phish.example'), 'quotes and review links only to the platforms');
+$ok(str_contains($html, 'Join and start earning'), 'rewards program block');
+$ok(in_array('https://g.page/r/abc/review', rest_seo_graph($bistro, FALSE)[0]['sameAs'] ?? [], TRUE), 'review page in sameAs');
 
 $job = $mk(['type' => 'rest_job', 'title' => 'Cook', 'field_job_venue' => $bistro->id(), 'field_job_employment' => 'FULL_TIME']);
-$bistro->set('field_venue_hours', "Po–Pá 11:00–23:00\nSo 12:00–23:00")->save();
+$bistro->set('field_venue_hours', "Mon thru Fri 11am–11pm\nSat noon–11pm")->set('field_venue_cuisine', 'New American, Seafood')->set('field_venue_price_range', '$$')->save();
 $graph = rest_seo_graph($bistro, FALSE);
 $ok(($graph[0]['@type'] ?? '') === 'Restaurant' && count($graph[0]['openingHoursSpecification'] ?? []) === 2 && !empty($graph[0]['specialOpeningHoursSpecification']), 'Restaurant structured data with opening and holiday hours');
+$ok(($graph[0]['openingHoursSpecification'][1]['opens'] ?? '') === '12:00' && ($graph[0]['servesCuisine'] ?? []) === ['New American', 'Seafood'] && ($graph[0]['priceRange'] ?? '') === '$$', 'US hours, cuisine and price range');
 $menuGraph = rest_seo_graph($main, FALSE);
-$ok(($menuGraph[0]['hasMenuSection'][1]['hasMenuItem'][0]['offers']['price'] ?? '') === '289', 'Menu structured data with prices');
+$ok(($menuGraph[0]['hasMenuSection'][1]['hasMenuItem'][0]['offers']['price'] ?? '') === '289.00', 'Menu structured data with prices');
 $ok((rest_seo_graph($job, FALSE)[0]['@type'] ?? '') === 'JobPosting', 'JobPosting structured data');
 $front = rest_seo_graph(NULL, TRUE);
 $ok(($front[0]['@type'] ?? '') === 'Organization' && count($front[0]['subOrganization']) === 2, 'Organization with venues on the front page');
@@ -186,7 +215,7 @@ $res = $api->subscribe(Request::create('/api/rest/subscribe', 'POST', [], [], []
 $ok($res->getStatusCode() === 201 && ($nl->find('guest@example.cz')['status'] ?? '') === 'pending', 'API sign-up stored as pending');
 $ok(\Drupal::config('rest_analytics.settings')->get('consent') === 'banner', 'analytics waits for consent');
 $langs = array_keys(\Drupal::languageManager()->getLanguages());
-$ok(in_array('de', $langs, TRUE) && count($langs) >= 2, 'second language added: ' . implode(',', $langs));
+$ok(in_array('es', $langs, TRUE) && count($langs) >= 2, 'Spanish added: ' . implode(',', $langs));
 $ok(\Drupal::service('content_translation.manager')->isEnabled('node', 'rest_dish') && !\Drupal::service('content_translation.manager')->isEnabled('node', 'rest_request'), 'dishes translatable, reservations not');
 
 echo "$checks checks, $failures failures\n";

@@ -1,0 +1,6 @@
+rest_loyalty.settings:
+  title: 'Rewards program'
+  description: 'Loyalty sign-up link and what guests earn.'
+  route_name: rest_loyalty.settings
+  parent: system.admin_config
+  weight: -18

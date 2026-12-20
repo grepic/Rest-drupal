@@ -2,7 +2,7 @@
 
 /**
  * @file
- * Lists a menu's dishes grouped by section, with allergens.
+ * Lists a menu's dishes grouped by section, with allergens, calories and advisories.
  */
 
 declare(strict_types=1);
@@ -36,25 +36,43 @@ function rest_dishes_build(int $menu): array {
   if (!$groups) {
     return [];
   }
-  $lang = str_starts_with(\Drupal::languageManager()->getCurrentLanguage()->getId(), 'cs') ? 0 : 1;
+  $langcode = \Drupal::languageManager()->getCurrentLanguage()->getId();
+  $us = rest_core_market()['allergens'] === 'us';
+  $lang = str_starts_with($langcode, 'cs') ? 0 : 1;
+  $es = str_starts_with($langcode, 'es');
   $used = [];
-  $build = ['#type' => 'container', '#attributes' => ['class' => ['rest-dishes']], '#cache' => ['tags' => ['node_list']]];
+  $raw = FALSE;
+  $kcal = FALSE;
+  $build = ['#type' => 'container', '#attributes' => ['class' => ['rest-dishes']], '#cache' => ['tags' => ['node_list', 'config:rest_core.settings']]];
+  $value = static fn($d, string $key): string => $d->hasField('field_dish_' . $key) ? (string) $d->get('field_dish_' . $key)->value : '';
   foreach ($groups as $section => $dishes) {
     $items = [];
     foreach ($dishes as $d) {
-      $all = Allergens::parse((string) $d->get('field_dish_allergens')->value);
-      $used = array_merge($used, $all);
-      $diets = array_map(static fn($k) => Allergens::DIETS[$k][$lang], Allergens::diets((string) $d->get('field_dish_diet')->value));
-      $meta = implode(' · ', array_filter([(string) $d->get('field_dish_portion')->value, implode(', ', $diets)]));
+      $text = $value($d, 'allergens');
+      if ($us) {
+        $keys = Allergens::us($text);
+        $allergens = $keys ? t('Contains:') . ' ' . implode(', ', array_map(static fn($k) => Allergens::us_label($k, $es ? 1 : 0), $keys)) : '';
+      }
+      else {
+        $all = Allergens::parse($text);
+        $used = array_merge($used, $all);
+        $allergens = $all ? '(' . implode(', ', $all) . ')' : '';
+      }
+      $is_raw = $value($d, 'raw') === '1';
+      $cal = $value($d, 'calories');
+      $raw = $raw || $is_raw;
+      $kcal = $kcal || $cal !== '';
+      $diets = array_map(static fn($k) => Allergens::DIETS[$k][$es ? 3 : $lang], Allergens::diets($value($d, 'diet')));
+      $meta = implode(' · ', array_filter([$value($d, 'portion'), $cal !== '' ? t('@n cal', ['@n' => number_format((float) $cal)]) : '', implode(', ', $diets)]));
       $items[] = [
         '#type' => 'inline_template',
-        '#template' => '<div class="rest-dish-head"><span>{{ name }}</span><span class="rest-dish-price">{{ price }}</span></div>{% if summary %}<p>{{ summary }}</p>{% endif %}{% if meta or allergens %}<p class="rest-meta">{{ meta }}{% if allergens %} <span class="rest-allergens">({{ allergens }})</span>{% endif %}</p>{% endif %}',
+        '#template' => '<div class="rest-dish-head"><span>{{ name }}</span><span class="rest-dish-price">{{ price }}</span></div>{% if summary %}<p>{{ summary }}</p>{% endif %}{% if meta or allergens %}<p class="rest-meta">{{ meta }}{% if allergens %} <span class="rest-allergens">{{ allergens }}</span>{% endif %}</p>{% endif %}',
         '#context' => [
-          'name' => $d->label(),
-          'price' => (string) $d->get('field_dish_price')->value,
+          'name' => $d->label() . ($is_raw ? '*' : ''),
+          'price' => $value($d, 'price'),
           'summary' => (string) $d->get('field_rest_summary')->value,
           'meta' => $meta,
-          'allergens' => implode(', ', $all),
+          'allergens' => $allergens,
         ],
       ];
     }
@@ -63,7 +81,11 @@ function rest_dishes_build(int $menu): array {
       'list' => ['#theme' => 'item_list', '#items' => $items, '#attributes' => ['class' => ['rest-dish-list']]],
     ];
   }
-  if ($used) {
+  $note = static fn(string $text, string $class) => ['#type' => 'html_tag', '#tag' => 'p', '#value' => $text, '#attributes' => ['class' => ['rest-meta', $class]]];
+  if ($us) {
+    $build['allergy'] = $note((string) t('Before placing your order, please inform your server if a person in your party has a food allergy.'), 'rest-allergy-notice');
+  }
+  elseif ($used) {
     $legend = [];
     foreach (array_keys(Allergens::LIST) as $n) {
       $legend[] = $n . ' ' . Allergens::label($n, $lang);
@@ -73,6 +95,12 @@ function rest_dishes_build(int $menu): array {
       '#title' => t('Allergens'),
       'list' => ['#theme' => 'item_list', '#items' => $legend],
     ];
+  }
+  if ($raw) {
+    $build['raw'] = $note((string) t('* Consuming raw or undercooked meats, poultry, seafood, shellfish or eggs may increase your risk of foodborne illness.'), 'rest-raw-advisory');
+  }
+  if ($kcal) {
+    $build['calories'] = $note((string) t('2,000 calories a day is used for general nutrition advice, but calorie needs vary. Additional nutrition information available upon request.'), 'rest-calories');
   }
   return $build;
 }

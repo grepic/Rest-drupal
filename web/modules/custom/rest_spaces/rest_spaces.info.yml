@@ -1,6 +1,6 @@
 name: Rest Spaces
 type: module
-description: 'Venue hire: capacity, size, amenities, price and floor plan.'
+description: 'Private dining and buyouts: capacity, size, amenities, price or food and beverage minimum, floor plan.'
 package: Restaurant Site
 core_version_requirement: ^11
 dependencies:

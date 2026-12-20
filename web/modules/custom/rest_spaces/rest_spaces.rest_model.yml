@@ -1,9 +1,9 @@
 types:
   rest_space:
-    label: Space
-    label_plural: Spaces for hire
-    description: A room or space for private events.
-    path: spaces
+    label: Private dining room
+    label_plural: Private dining & events
+    description: A room or buyout for private events.
+    path: private-events
     sort:
       field: title
       order: ASC
@@ -21,14 +21,15 @@ types:
         label: Standing guests
       area:
         type: number
-        label: Size (m²)
+        label: Size (sq ft)
       amenities:
         type: textarea
         label: Amenities
         help: One per line.
       price:
         type: text
-        label: Price
+        label: Price or food and beverage minimum
+        help: E.g. "$2,500 minimum on Friday and Saturday".
       floorplan:
         type: attachment
         label: Floor plan

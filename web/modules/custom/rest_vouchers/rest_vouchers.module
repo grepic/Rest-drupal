@@ -21,10 +21,10 @@ function rest_vouchers_rest_venue_sections(NodeInterface $venue): array {
   $content = rest_venues_cards($vouchers, static fn(NodeInterface $v) => (string) $v->get('field_voucher_price')->value);
   $content['order'] = [
     '#type' => 'link',
-    '#title' => t('Order voucher'),
+    '#title' => t('Buy a gift card'),
     '#url' => Url::fromRoute('rest_reservations.form', [], ['query' => ['type' => 'voucher', 'venue' => $venue->id()]]),
     '#attributes' => ['class' => ['rest-button']],
     '#access' => \Drupal::moduleHandler()->moduleExists('rest_reservations'),
   ];
-  return ['vouchers' => ['weight' => 30, 'title' => t('Gift vouchers'), 'content' => $content]];
+  return ['vouchers' => ['weight' => 30, 'title' => t('Gift cards'), 'content' => $content]];
 }

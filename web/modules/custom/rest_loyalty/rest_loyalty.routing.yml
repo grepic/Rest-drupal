@@ -1,0 +1,7 @@
+rest_loyalty.settings:
+  path: '/admin/config/restaurant/rewards'
+  defaults:
+    _form: '\Drupal\rest_loyalty\Form\SettingsForm'
+    _title: 'Rewards program'
+  requirements:
+    _permission: 'administer site configuration'

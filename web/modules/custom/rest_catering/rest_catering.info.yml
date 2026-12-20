@@ -1,0 +1,9 @@
+name: Rest Catering
+type: module
+description: 'Catering: packages and trays with how many they serve, price per person or tray, minimum, lead time and an order link (ezCater, Toast, your own) or a catering inquiry.'
+package: Restaurant Site
+core_version_requirement: ^11
+dependencies:
+- rest_core:rest_core
+- rest_venues:rest_venues
+rest_group: Sales

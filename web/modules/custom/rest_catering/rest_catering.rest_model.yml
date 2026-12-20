@@ -1,0 +1,43 @@
+types:
+  rest_catering:
+    label: Catering package
+    label_plural: Catering
+    description: A catering package or tray.
+    path: catering
+    sort:
+      field: title
+      order: ASC
+    fields:
+      venue:
+        type: post
+        label: Venue
+        bundle: rest_venue
+        help: Leave empty if every venue caters it.
+      serves:
+        type: text
+        label: Serves
+        help: E.g. "10–12 people".
+      price:
+        type: text
+        label: Price
+        help: E.g. "$18 per person" or "$120 per tray".
+      minimum:
+        type: text
+        label: Minimum order
+        help: E.g. "10 guests" or "$200".
+      lead_time:
+        type: text
+        label: Order ahead
+        help: E.g. "48 hours".
+      includes:
+        type: textarea
+        label: Includes
+        help: One per line, e.g. plates and utensils, delivery and setup.
+      allergens:
+        type: text
+        label: Allergens
+        help: Same as dishes, e.g. "milk, wheat".
+      order_url:
+        type: url
+        label: Order online (ezCater, Toast, your own)
+        help: Leave empty to take orders through the catering inquiry.

@@ -1,7 +1,6 @@
 name: Rest Dishes
 type: module
-description: Dishes and drinks with prices, portion, the 14 EU allergens and diet
-  labels, grouped into menu sections.
+description: 'Dishes and drinks with prices, portion, calories, allergens (the 9 US major allergens or the 14 EU ones) and diet labels, grouped into menu sections, with the raw-food advisory and allergy notice.'
 package: Restaurant Site
 core_version_requirement: ^11
 dependencies:

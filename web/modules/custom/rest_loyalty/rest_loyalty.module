@@ -1,0 +1,42 @@
+<?php
+
+/**
+ * @file
+ * Rewards program block on venue pages.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Url;
+use Drupal\node\NodeInterface;
+
+/**
+ * Render array for the rewards program, or [] when no Join link is set.
+ */
+function rest_loyalty_build(): array {
+  $c = \Drupal::config('rest_loyalty.settings');
+  $url = (string) $c->get('url');
+  if (!str_starts_with($url, 'https://')) {
+    return [];
+  }
+  $content = [];
+  if ($c->get('text')) {
+    $content['text'] = ['#type' => 'html_tag', '#tag' => 'p', '#value' => nl2br(htmlspecialchars((string) $c->get('text')))];
+  }
+  $content['actions'] = ['#type' => 'container', '#attributes' => ['class' => ['rest-actions']]];
+  $content['actions']['join'] = ['#type' => 'link', '#title' => t('Join and start earning'), '#url' => Url::fromUri($url), '#attributes' => ['class' => ['rest-button'], 'rel' => 'noopener']];
+  $terms = (string) $c->get('terms_url');
+  if (str_starts_with($terms, 'https://')) {
+    $content['actions']['terms'] = ['#type' => 'link', '#title' => t('Program terms'), '#url' => Url::fromUri($terms), '#attributes' => ['rel' => 'noopener']];
+  }
+  $content['#cache']['tags'][] = 'config:rest_loyalty.settings';
+  return ['title' => (string) $c->get('name') ?: (string) t('Rewards'), 'content' => $content];
+}
+
+/**
+ * Implements hook_rest_venue_sections().
+ */
+function rest_loyalty_rest_venue_sections(NodeInterface $venue): array {
+  $b = rest_loyalty_build();
+  return $b ? ['rewards' => ['weight' => 50] + $b] : [];
+}

@@ -1,5 +1,5 @@
 name: Restaurant group
-description: 'Several venues under one brand: menus, reservations, vouchers, venue hire, apartments, events, delivery, jobs, newsletter, analytics, several languages and links between venues.'
+description: 'Several locations under one brand: menus, ordering, reservations, gift cards, catering, private dining, apartments, events, reviews, rewards, jobs, newsletter, analytics, English and Spanish, and links between locations.'
 type: Site
 recipes:
 - rest_base
@@ -9,6 +9,9 @@ install:
 - rest_apartments
 - rest_events
 - rest_ordering
+- rest_catering
+- rest_reviews
+- rest_loyalty
 - rest_jobs
 - rest_newsletter
 - rest_analytics

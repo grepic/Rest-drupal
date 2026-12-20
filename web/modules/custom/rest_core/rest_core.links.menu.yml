@@ -4,3 +4,9 @@ rest_core.features:
   route_name: rest_core.features
   parent: system.admin_config
   weight: -20
+rest_core.market:
+  title: 'Restaurant market'
+  description: 'Currency, allergen system (US or EU) and clock.'
+  route_name: rest_core.market
+  parent: system.admin_config
+  weight: -19

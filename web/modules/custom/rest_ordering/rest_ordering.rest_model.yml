@@ -2,22 +2,36 @@ types:
   rest_venue:
     extends: true
     fields:
-      order_wolt:
+      order_online:
         type: url
-        label: Wolt link
-      order_foodora:
+        label: Own online ordering (Toast, Square, ChowNow, Olo…)
+        help: 'Shown first: orders here pay no marketplace commission.'
+      order_doordash:
         type: url
-        label: Foodora link
-      order_bolt_food:
+        label: DoorDash link
+      order_ubereats:
         type: url
-        label: Bolt Food link
-      order_eshop:
+        label: Uber Eats link
+      order_grubhub:
         type: url
-        label: Own online ordering
+        label: Grubhub link
+      order_catering:
+        type: url
+        label: Catering orders (ezCater or your own page)
       pickup_hours:
         type: textarea
-        label: Takeaway pickup hours
+        label: Pickup hours
+      curbside:
+        type: checkbox
+        label: Curbside pickup
+      delivery_note:
+        type: text
+        label: Delivery note
+        help: E.g. "We deliver within 3 miles, $25 minimum."
       booking_url:
         type: url
-        label: Outside table booking (Restu, Reservio, TheFork, OpenTable)
+        label: Outside table booking (OpenTable, Resy, Tock, SevenRooms, Yelp)
         help: When set, the booking section links here instead of showing the form.
+      waitlist_url:
+        type: url
+        label: Join the waitlist (Yelp, Toast, Waitwhile)

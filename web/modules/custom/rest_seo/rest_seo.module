@@ -79,8 +79,32 @@ function rest_seo_graph(?NodeInterface $node, bool $front): array {
         'hasMap' => $node->get('field_venue_map_url')->uri ?? NULL,
         'sameAs' => array_values(array_filter([$node->get('field_venue_instagram')->uri ?? NULL, $node->get('field_venue_facebook')->uri ?? NULL])) ?: NULL,
         'openingHoursSpecification' => OpeningHours::schema($hours) ?: NULL,
+        'servesCuisine' => rest_seo_value($node, 'field_venue_cuisine') ? array_map('trim', explode(',', rest_seo_value($node, 'field_venue_cuisine'))) : NULL,
+        'priceRange' => rest_seo_value($node, 'field_venue_price_range') ?: NULL,
         'parentOrganization' => $org,
       ];
+      // Ordering, booking and review links from rest_ordering and rest_reviews.
+      $uri = static fn(string $f): string => $node->hasField($f) && !$node->get($f)->isEmpty() ? (string) $node->get($f)->uri : '';
+      $order = array_values(array_filter(array_map($uri, ['field_venue_order_online', 'field_venue_order_doordash', 'field_venue_order_ubereats', 'field_venue_order_grubhub', 'field_venue_order_catering'])));
+      if ($order) {
+        $item['potentialAction'] = ['@type' => 'OrderAction', 'target' => $order];
+      }
+      if ($uri('field_venue_booking_url') !== '') {
+        $item['acceptsReservations'] = $uri('field_venue_booking_url');
+      }
+      elseif (\Drupal::moduleHandler()->moduleExists('rest_reservations')) {
+        $item['acceptsReservations'] = 'True';
+      }
+      if (class_exists('Drupal\\rest_reviews\\Reviews')) {
+        $values = [];
+        foreach (array_keys(\Drupal\rest_reviews\Reviews::PLATFORMS) as $key) {
+          $values[$key] = $uri('field_venue_' . $key);
+        }
+        $extra = array_column(\Drupal\rest_reviews\Reviews::links($values), 'url');
+        if ($extra) {
+          $item['sameAs'] = array_values(array_unique(array_merge($item['sameAs'] ?? [], $extra)));
+        }
+      }
       if (function_exists('rest_notices_active')) {
         $special = [];
         foreach (rest_notices_active((int) $node->id(), NULL, TRUE) as $n) {
@@ -106,13 +130,18 @@ function rest_seo_graph(?NodeInterface $node, bool $front): array {
       $menu = ['@type' => 'Menu', 'name' => $node->label(), 'url' => $url($node)];
       if (function_exists('rest_dishes_for_menu')) {
         foreach (rest_dishes_for_menu((int) $node->id()) as $section => $dishes) {
-          $items = array_map(static function (NodeInterface $d): array {
-            $price = preg_replace('/[^\d,.]/', '', (string) $d->get('field_dish_price')->value);
+          $currency = function_exists('rest_core_market') ? rest_core_market()['currency'] : 'USD';
+          $items = array_map(static function (NodeInterface $d) use ($currency): array {
+            $price = \Drupal\rest_core\Market::price_number((string) $d->get('field_dish_price')->value);
+            $cal = rest_seo_value($d, 'field_dish_calories');
+            $diets = class_exists('Drupal\\rest_dishes\\Allergens') ? array_values(array_filter(array_map(static fn($k) => \Drupal\rest_dishes\Allergens::DIETS[$k][2], \Drupal\rest_dishes\Allergens::diets(rest_seo_value($d, 'field_dish_diet'))))) : [];
             return array_filter([
               '@type' => 'MenuItem',
               'name' => $d->label(),
               'description' => rest_seo_value($d, 'field_rest_summary'),
-              'offers' => $price !== '' ? ['@type' => 'Offer', 'price' => str_replace(',', '.', $price), 'priceCurrency' => 'CZK'] : NULL,
+              'offers' => $price !== '' ? ['@type' => 'Offer', 'price' => $price, 'priceCurrency' => $currency] : NULL,
+              'nutrition' => $cal !== '' ? ['@type' => 'NutritionInformation', 'calories' => $cal . ' calories'] : NULL,
+              'suitableForDiet' => $diets ? array_map(static fn($x) => 'https://schema.org/' . $x, $diets) : NULL,
             ]);
           }, $dishes);
           $menu['hasMenuSection'][] = ['@type' => 'MenuSection', 'name' => $section !== '' ? $section : $node->label(), 'hasMenuItem' => $items];

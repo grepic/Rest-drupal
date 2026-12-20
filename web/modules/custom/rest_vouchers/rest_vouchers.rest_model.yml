@@ -1,9 +1,9 @@
 types:
   rest_voucher:
-    label: Voucher
-    label_plural: Gift vouchers
-    description: A gift voucher.
-    path: vouchers
+    label: Gift card
+    label_plural: Gift cards
+    description: An eGift or physical gift card, or an experience voucher.
+    path: gift-cards
     sort:
       field: title
       order: ASC
@@ -17,9 +17,23 @@ types:
         type: text
         label: Price
         required: true
+        help: As guests should see it, e.g. "$50" or "Any amount from $25".
       validity:
         type: text
         label: Validity
+        help: E.g. "Never expires". Under federal law gift cards are valid at least
+          5 years; many states allow no expiry at all.
       buy_url:
         type: url
-        label: Buy online (outside shop)
+        label: Buy online (your Toast, Square or Clover gift card page)
+      kind:
+        type: select
+        label: Kind
+        options:
+          egift: eGift card (by email)
+          physical: Physical card
+          both: eGift or physical
+          voucher: Experience voucher
+      balance_url:
+        type: url
+        label: Check balance link

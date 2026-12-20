@@ -1,0 +1,37 @@
+types:
+  rest_venue:
+    extends: true
+    fields:
+      review_google:
+        type: url
+        label: Google review link
+        help: 'From your Google Business Profile: "Ask for reviews".'
+      review_yelp:
+        type: url
+        label: Yelp page
+      review_tripadvisor:
+        type: url
+        label: Tripadvisor page
+      review_opentable:
+        type: url
+        label: OpenTable page
+  rest_review:
+    label: Guest quote
+    label_plural: Guest quotes
+    description: A quote from a guest, published only with consent.
+    fields:
+      venue:
+        type: post
+        label: Venue
+        bundle: rest_venue
+      guest:
+        type: text
+        label: Guest name as published
+        required: true
+      source:
+        type: text
+        label: Where it was written
+        help: E.g. Google, Yelp, a letter.
+      consent:
+        type: checkbox
+        label: The guest agreed to have this published with their name

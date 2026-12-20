@@ -1,9 +1,10 @@
 name: Bar and private events
-description: 'Bar or café that hires out its rooms: menus, reservations, venue hire, events and analytics.'
+description: 'Bar, brewery or café that hosts events: menus with happy hour, reservations, private dining and buyouts, events, reviews and analytics.'
 type: Site
 recipes:
 - rest_base
 install:
 - rest_spaces
 - rest_events
+- rest_reviews
 - rest_analytics

@@ -1,0 +1,18 @@
+<?php
+
+/**
+ * @file
+ * Updates for Restaurant Site core.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Adds the market setting (United States by default).
+ */
+function rest_core_update_11001(): void {
+  $config = \Drupal::configFactory()->getEditable('rest_core.settings');
+  if ($config->get('market') === NULL) {
+    $config->set('market', 'us')->save();
+  }
+}

@@ -1,0 +1,14 @@
+name: Fast casual and counter service
+description: 'Order-first site: own online ordering for pickup and delivery, catering trays, rewards, gift cards and a menu with calories for chains of 20 or more locations.'
+type: Site
+recipes:
+- rest_base
+install:
+- rest_ordering
+- rest_catering
+- rest_vouchers
+- rest_loyalty
+- rest_reviews
+- rest_jobs
+- rest_newsletter
+- rest_analytics

@@ -1,0 +1,9 @@
+name: Rest Reviews
+type: module
+description: 'Reviews: "Review us" links to Google, Yelp, Tripadvisor and OpenTable on each venue, and guest quotes that can be published only with the guest''s consent. No star ratings in structured data, because search engines ignore reviews a business shows about itself.'
+package: Restaurant Site
+core_version_requirement: ^11
+dependencies:
+- rest_core:rest_core
+- rest_venues:rest_venues
+rest_group: Marketing

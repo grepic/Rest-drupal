@@ -1,8 +1,9 @@
 <?php
 /**
  * Turns opening hours written for people ("Po–Pá 11:00–23:00",
- * "Mon-Fri 11-23", "Denně 8:00–19:00") into schema.org
- * OpeningHoursSpecification. Plain PHP, unit tested, shared with rest-wordpress.
+ * "Mon-Fri 11-23", "Denně 8:00–19:00", "Mon thru Fri 11am–10pm",
+ * "Weekends 10:30 AM - 3 PM") into schema.org
+ * OpeningHoursSpecification. Plain PHP, unit tested, shared with rest-drupal.
  *
  * @package Drupal\rest_seo
  */
@@ -49,7 +50,19 @@ final class OpeningHours {
 		'su'        => 6,
 		'sun'       => 6,
 		'sunday'    => 6,
+		'tues'      => 1,
+		'thur'      => 3,
+		'thurs'     => 3,
 	);
+
+	/** Day groups US menus use. */
+	private const GROUPS = array(
+		'weekdays' => array( 0, 1, 2, 3, 4 ),
+		'weekends' => array( 5, 6 ),
+		'weekend'  => array( 5, 6 ),
+	);
+
+	private const T = '(?:\d{1,2}(?:[:.]\d{2})?\s*(?:a\.?m\.?|p\.?m\.?|a|p)?|noon|midnight)';
 
 	private static function fold( string $s ): string {
 		$s = strtolower(
@@ -91,11 +104,25 @@ final class OpeningHours {
 	}
 
 	private static function time( string $t ): ?string {
-		if ( ! preg_match( '/^(\d{1,2})(?:[:.](\d{2}))?$/', $t, $m ) ) {
+		$t = trim( $t );
+		if ( 'noon' === $t ) {
+			return '12:00';
+		}
+		if ( 'midnight' === $t ) {
+			return '00:00';
+		}
+		if ( ! preg_match( '/^(\d{1,2})(?:[:.](\d{2}))?\s*(a\.?m\.?|p\.?m\.?|a|p)?$/', $t, $m ) ) {
 			return null;
 		}
-		$h = (int) $m[1];
-		$i = (int) ( $m[2] ?? 0 );
+		$h    = (int) $m[1];
+		$i    = (int) ( $m[2] ?? 0 );
+		$ampm = isset( $m[3] ) ? $m[3][0] : '';
+		if ( '' !== $ampm ) {
+			if ( $h < 1 || $h > 12 ) {
+				return null;
+			}
+			$h = ( 12 === $h ? 0 : $h ) + ( 'p' === $ampm ? 12 : 0 );
+		}
 		return $h <= 24 && $i < 60 ? sprintf( '%02d:%02d', 24 === $h ? 0 : $h, $i ) : null;
 	}
 
@@ -109,7 +136,7 @@ final class OpeningHours {
 			if ( '' === $line || preg_match( '/zavreno|closed/', $line ) ) {
 				continue;
 			}
-			if ( ! preg_match( '/(\d{1,2}(?:[:.]\d{2})?)\s*-\s*(\d{1,2}(?:[:.]\d{2})?)\s*$/', $line, $tm, PREG_OFFSET_CAPTURE ) ) {
+			if ( ! preg_match( '/(' . self::T . ')\s*(?:-|to|until)\s*(' . self::T . ')\s*$/', $line, $tm, PREG_OFFSET_CAPTURE ) ) {
 				continue;
 			}
 			$opens  = self::time( $tm[1][0] );
@@ -118,11 +145,16 @@ final class OpeningHours {
 			if ( ! $opens || ! $closes ) {
 				continue;
 			}
-			$idx = array();
-			if ( preg_match( '/^(denne|daily|kazdy den|every day)$/', $days ) || '' === $days ) {
+			$idx  = array();
+			$days = preg_replace( '/\s+(thru|through|to)\s+/', '-', $days );
+			if ( preg_match( '/^(denne|daily|kazdy den|every ?day|7 days( a week)?|open daily)$/', $days ) || '' === $days ) {
 				$idx = range( 0, 6 );
 			} else {
-				foreach ( preg_split( '/\s*[,;]\s*|\s+a\s+|\s+and\s+/', $days ) as $part ) {
+				foreach ( preg_split( '/\s*[,;&]\s*|\s+a\s+|\s+and\s+/', $days ) as $part ) {
+					if ( isset( self::GROUPS[ $part ] ) ) {
+						$idx = array_merge( $idx, self::GROUPS[ $part ] );
+						continue;
+					}
 					$range = array_map( 'trim', explode( '-', $part ) );
 					$a     = self::TOKENS[ rtrim( $range[0], '.' ) ] ?? null;
 					$b     = isset( $range[1] ) ? ( self::TOKENS[ rtrim( $range[1], '.' ) ] ?? null ) : $a;
@@ -135,7 +167,7 @@ final class OpeningHours {
 						if ( $i === $b ) {
 							break;
 						}
-						$i = ( $i + 1 ) % 7; 
+						$i = ( $i + 1 ) % 7;
 					}
 				}
 			}

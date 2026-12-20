@@ -29,8 +29,9 @@ final class RequestHandler {
   public static function typeLabels(): array {
     return [
       'table' => t('Table'),
-      'voucher' => t('Voucher'),
-      'rental' => t('Venue hire'),
+      'voucher' => t('Gift card'),
+      'rental' => t('Private event'),
+      'catering' => t('Catering'),
       'apartment' => t('Apartment'),
       'other' => t('Other'),
     ];
@@ -40,7 +41,7 @@ final class RequestHandler {
     return (string) match ($code) {
       'name_required' => t('Enter your name.'),
       'email_invalid' => t('Enter an email address like name@example.com.'),
-      'phone_invalid' => t('Enter a phone number with digits only, e.g. +420 777 123 456.'),
+      'phone_invalid' => t('Enter a phone number with digits only, e.g. (555) 123-4567.'),
       'date_invalid' => t('Choose a date.'),
       'date_past' => t('Choose today or a later date.'),
       'time_invalid' => t('Choose a time.'),

@@ -1,0 +1,46 @@
+<?php
+
+/**
+ * @file
+ * Catering section on venue pages.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Url;
+use Drupal\node\NodeInterface;
+
+/**
+ * One line of facts for a catering package.
+ */
+function rest_catering_facts(NodeInterface $c): string {
+  $v = static fn(string $k): string => trim((string) $c->get('field_catering_' . $k)->value);
+  return implode(' · ', array_filter([
+    $v('serves') !== '' ? t('Serves @n', ['@n' => $v('serves')]) : '',
+    $v('price'),
+    $v('minimum') !== '' ? t('Minimum @n', ['@n' => $v('minimum')]) : '',
+    $v('lead_time') !== '' ? t('Order @n ahead', ['@n' => $v('lead_time')]) : '',
+  ]));
+}
+
+/**
+ * Implements hook_rest_venue_sections().
+ */
+function rest_catering_rest_venue_sections(NodeInterface $venue): array {
+  $items = rest_venues_items_for('rest_catering', (int) $venue->id());
+  if (!$items) {
+    return [];
+  }
+  $content = ['cards' => rest_venues_cards($items, 'rest_catering_facts')];
+  $first = reset($items);
+  $url = $first->get('field_catering_order_url')->isEmpty()
+    ? Url::fromUri('internal:#rest-request', ['query' => ['type' => 'catering']])
+    : Url::fromUri((string) $first->get('field_catering_order_url')->uri);
+  $content['order'] = [
+    '#type' => 'link',
+    '#title' => $first->get('field_catering_order_url')->isEmpty() ? t('Ask about catering') : t('Order catering'),
+    '#url' => $url,
+    '#attributes' => ['class' => ['rest-button'], 'rel' => 'noopener'],
+  ];
+  return ['catering' => ['weight' => 35, 'title' => t('Catering'), 'content' => $content]];
+}

@@ -1,7 +1,9 @@
 <?php
 /**
- * EU allergens (Regulation 1169/2011, Annex II) and diet tags.
- * Plain PHP, unit tested, shared with rest-wordpress.
+ * Allergens and diet tags. US: the nine major food allergens (FALCPA and the
+ * FASTER Act, sesame since 2023), written as words ("milk, wheat").
+ * EU: the 14 allergens of Regulation 1169/2011, Annex II, written as numbers.
+ * Plain PHP, unit tested, shared with rest-drupal.
  *
  * @package Drupal\rest_dishes
  */
@@ -28,12 +30,45 @@ final class Allergens {
 		14 => array( 'Měkkýši', 'Molluscs' ),
 	);
 
+	/** US major food allergens: key => [English, Spanish]. */
+	public const US = array(
+		'milk'      => array( 'Milk', 'Leche' ),
+		'egg'       => array( 'Eggs', 'Huevo' ),
+		'fish'      => array( 'Fish', 'Pescado' ),
+		'shellfish' => array( 'Crustacean shellfish', 'Mariscos' ),
+		'tree_nuts' => array( 'Tree nuts', 'Nueces' ),
+		'peanuts'   => array( 'Peanuts', 'Cacahuates' ),
+		'wheat'     => array( 'Wheat', 'Trigo' ),
+		'soy'       => array( 'Soy', 'Soya' ),
+		'sesame'    => array( 'Sesame', 'Ajonjolí' ),
+	);
+
+	private const US_ALIASES = array(
+		'dairy'       => 'milk',
+		'eggs'        => 'egg',
+		'crustacean'  => 'shellfish',
+		'crustaceans' => 'shellfish',
+		'nuts'        => 'tree_nuts',
+		'tree nuts'   => 'tree_nuts',
+		'tree nut'    => 'tree_nuts',
+		'peanut'      => 'peanuts',
+		'gluten'      => 'wheat',
+		'soybean'     => 'soy',
+		'soybeans'    => 'soy',
+		'soya'        => 'soy',
+	);
+
+	/** Key => [Czech, English, schema.org diet, Spanish]. */
 	public const DIETS = array(
-		'vegan'        => array( 'Veganské', 'Vegan', 'VeganDiet' ),
-		'vegetarian'   => array( 'Vegetariánské', 'Vegetarian', 'VegetarianDiet' ),
-		'gluten_free'  => array( 'Bez lepku', 'Gluten free', 'GlutenFreeDiet' ),
-		'lactose_free' => array( 'Bez laktózy', 'Lactose free', 'LowLactoseDiet' ),
-		'spicy'        => array( 'Pálivé', 'Spicy', '' ),
+		'vegan'        => array( 'Veganské', 'Vegan', 'VeganDiet', 'Vegano' ),
+		'vegetarian'   => array( 'Vegetariánské', 'Vegetarian', 'VegetarianDiet', 'Vegetariano' ),
+		'gluten_free'  => array( 'Bez lepku', 'Gluten free', 'GlutenFreeDiet', 'Sin gluten' ),
+		'lactose_free' => array( 'Bez laktózy', 'Lactose free', 'LowLactoseDiet', 'Sin lactosa' ),
+		'dairy_free'   => array( 'Bez mléčných výrobků', 'Dairy free', '', 'Sin lácteos' ),
+		'nut_free'     => array( 'Bez ořechů', 'Nut free', '', 'Sin nueces' ),
+		'halal'        => array( 'Halal', 'Halal', 'HalalDiet', 'Halal' ),
+		'kosher'       => array( 'Košer', 'Kosher', 'KosherDiet', 'Kosher' ),
+		'spicy'        => array( 'Pálivé', 'Spicy', '', 'Picante' ),
 	);
 
 	/**
@@ -47,6 +82,28 @@ final class Allergens {
 		$nums = array_values( array_unique( $nums ) );
 		sort( $nums );
 		return $nums;
+	}
+
+	/**
+	 * US allergen keys, in the usual order, from "Milk, eggs, tree nuts".
+	 *
+	 * @return string[]
+	 */
+	public static function us( string $text ): array {
+		$found = array();
+		foreach ( preg_split( '/\s*[,;\/]\s*|\s+and\s+/', strtolower( trim( $text ) ) ) as $word ) {
+			$word = trim( $word, " .\t" );
+			$key  = self::US_ALIASES[ $word ] ?? str_replace( ' ', '_', $word );
+			if ( isset( self::US[ $key ] ) ) {
+				$found[ $key ] = true;
+			}
+		}
+		return array_values( array_filter( array_keys( self::US ), static fn( $k ) => isset( $found[ $k ] ) ) );
+	}
+
+	/** US allergen name in English (0) or Spanish (1). */
+	public static function us_label( string $key, int $lang = 0 ): string {
+		return self::US[ $key ][ $lang ] ?? '';
 	}
 
 	/** @return string[] Known diet keys from "vegan, spicy". */

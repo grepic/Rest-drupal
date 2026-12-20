@@ -21,24 +21,29 @@ feature is its own module; a recipe picks the set for a kind of site.
 - **rest_base** is a quiet theme with booking and voucher buttons in the
   sticky header.
 
+Built for US restaurants by default (USD, the 9 major allergens, 12-hour clock); switch the market at Configuration → Restaurant market.
+
 | Module | What it adds |
 |---|---|
 | rest_security (required) | Security headers, no generator tag |
-| rest_venues | Venues: address, hours, contacts, map, video, social links |
-| rest_menus | À la carte, daily, drinks, seasonal menus with PDF and dates from/to; only current menus show |
-| rest_reservations | One phone-friendly form at `/reservation` for tables, vouchers, venue hire and apartments; honeypot and timing instead of CAPTCHA; email to the venue and guest; requests kept unpublished; `POST /api/rest/requests?_format=json` for a headless frontend |
-| rest_vouchers | Gift vouchers with price and validity |
-| rest_spaces | Venue hire: capacity, size, amenities, price, floor plan |
+| rest_venues | Locations: address, hours ("Mon–Thu 11am–10pm" or 24-hour), contacts, cuisine, price range, accessibility, map, video, social links |
+| rest_menus | Brunch, lunch, dinner, happy hour, kids, dessert, drinks, catering, daily and seasonal menus with served times, PDF and dates from/to; only current menus show |
+| rest_reservations | One phone-friendly form at `/reservation` for tables, gift cards, private events, catering and apartments; honeypot and timing instead of CAPTCHA; email to the venue and guest; requests kept unpublished; `POST /api/rest/requests?_format=json` for a headless frontend |
+| rest_vouchers | Gift cards (eGift or physical) with amount, validity and a balance link, sold through your Toast, Square or Clover page or the form |
+| rest_spaces | Private dining and buyouts: capacity, size, amenities, price or food and beverage minimum, floor plan |
 | rest_apartments | Apartments: guests, beds, size, amenities, price, booking link |
-| rest_dishes | Dishes on a menu page grouped by section, with price, portion, the 14 EU allergens, diet labels and an allergen legend |
+| rest_dishes | Dishes on a menu page grouped by section, with price, portion, calories, the 9 US major allergens ("Contains: milk, wheat") or the 14 EU ones, diet labels, the raw-food advisory and the allergy notice |
 | rest_events | Events (tastings, live music) with an events page and an upcoming list on the venue |
 | rest_notices | Holiday hours and closures: banner on every page, list on the venue, special opening hours in structured data |
-| rest_ordering | Wolt, Foodora, Bolt Food and own e-shop links, takeaway hours, outside table booking (Restu, Reservio, TheFork) |
+| rest_ordering | Own online ordering first (Toast, Square, ChowNow, Olo), then DoorDash, Uber Eats, Grubhub and ezCater; pickup hours, curbside, delivery note; outside booking (OpenTable, Resy, Tock, SevenRooms, Yelp) and waitlist |
+| rest_catering | Catering packages: serves, price per person or tray, minimum, lead time, order link or catering inquiry |
+| rest_reviews | "Review us" links to Google, Yelp, Tripadvisor, OpenTable and guest quotes that publish only with consent |
+| rest_loyalty | Rewards program block with a Join link to your POS loyalty (Toast, Square, Thanx, Punchh) |
 | rest_jobs | Job offers with JobPosting structured data |
-| rest_seo | Meta description, Open Graph, JSON-LD: Restaurant with opening hours read from plain text, Menu with prices, Event, JobPosting, Organization; a search check on the venue form |
+| rest_seo | Meta description, Open Graph, JSON-LD: Restaurant with opening hours read from plain text, Menu with USD prices and calories, OrderAction, cuisine and price range, Event, JobPosting, Organization; a search check on the venue form |
 | rest_newsletter | Sign-up with topics, double opt-in, one-click unsubscribe, CSV export, webhook to Mailchimp or Ecomail; `POST /api/rest/subscribe?_format=json` for a headless frontend |
 | rest_analytics | Google Analytics 4 with Consent Mode v2 and a consent banner |
-| rest_multilingual | Translatable content (English and German added), language switcher, hreflang |
+| rest_multilingual | Translatable content (Spanish added), language switcher, hreflang |
 
 Recipes: `rest_base`, `rest_single_restaurant`, `rest_restaurant_group`,
 `rest_bar_and_events`, `rest_full` (everything on).
@@ -68,8 +73,9 @@ and 8.4.
 
 Modulární Drupal 11 šablona pro restaurace, bary, kavárny a skupiny podniků:
 podniky, menu (i denní a PDF), rezervace a poptávky jedním formulářem vhodným
-pro mobil, dárkové poukazy, pronájem prostor a apartmány, jídla s cenami
-a alergeny, akce, mimořádná otevírací doba, rozvoz (Wolt, Foodora, Bolt Food),
+pro mobil, dárkové karty, catering, soukromé akce a apartmány, jídla s cenami,
+kaloriemi a alergeny (9 hlavních US alergenů nebo 14 EU), akce, mimořádná otevírací doba,
+vlastní objednávky a rozvoz (DoorDash, Uber Eats, Grubhub, ezCater), rezervace přes OpenTable, Resy nebo Tock, recenze, věrnostní program,
 nabídky práce, newsletter, analytika se souhlasem, více jazyků a SEO se
 strukturovanými daty. Každou funkci zapnete nebo vypnete jako modul. Každý podnik má na
 své stránce stejné sekce ve stejném pořadí.

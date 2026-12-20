@@ -1,0 +1,70 @@
+<?php
+
+/**
+ * @file
+ * Guest quotes with consent and "Review us" links on venue pages.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Url;
+use Drupal\node\NodeInterface;
+use Drupal\rest_reviews\Reviews;
+
+/**
+ * Implements hook_ENTITY_TYPE_presave() for node: no consent, no publishing.
+ */
+function rest_reviews_node_presave(NodeInterface $node): void {
+  if ($node->bundle() === 'rest_review' && $node->isPublished() && !$node->get('field_review_consent')->value) {
+    $node->setUnpublished();
+    if ($node->hasField('moderation_state')) {
+      $node->set('moderation_state', 'draft');
+    }
+  }
+}
+
+/**
+ * Review links of a venue that point to the real platforms.
+ */
+function rest_reviews_links(NodeInterface $venue): array {
+  $values = [];
+  foreach (array_keys(Reviews::PLATFORMS) as $key) {
+    $field = 'field_venue_' . $key;
+    $values[$key] = $venue->hasField($field) && !$venue->get($field)->isEmpty() ? (string) $venue->get($field)->uri : '';
+  }
+  return Reviews::links($values);
+}
+
+/**
+ * Implements hook_rest_venue_sections().
+ */
+function rest_reviews_rest_venue_sections(NodeInterface $venue): array {
+  $quotes = array_filter(rest_venues_items_for('rest_review', (int) $venue->id()), static fn(NodeInterface $q) => (bool) $q->get('field_review_consent')->value);
+  $links = rest_reviews_links($venue);
+  if (!$quotes && !$links) {
+    return [];
+  }
+  $items = [];
+  foreach (array_slice($quotes, 0, 6) as $q) {
+    $items[] = [
+      '#type' => 'inline_template',
+      '#template' => '<blockquote><p>{{ text }}</p><footer>{{ guest }}{% if source %}, {{ source }}{% endif %}</footer></blockquote>',
+      '#context' => [
+        'text' => (string) $q->get('field_rest_summary')->value ?: $q->label(),
+        'guest' => (string) $q->get('field_review_guest')->value,
+        'source' => (string) $q->get('field_review_source')->value,
+      ],
+    ];
+  }
+  $content = $items ? ['quotes' => ['#theme' => 'item_list', '#items' => $items, '#attributes' => ['class' => ['rest-cards']]]] : [];
+  $content['links'] = ['#type' => 'container', '#attributes' => ['class' => ['rest-actions']]];
+  foreach ($links as $l) {
+    $content['links'][] = [
+      '#type' => 'link',
+      '#title' => t('Review us on @site', ['@site' => $l['name']]),
+      '#url' => Url::fromUri($l['url']),
+      '#attributes' => ['class' => ['rest-button', 'rest-button-secondary'], 'rel' => 'noopener'],
+    ];
+  }
+  return ['reviews' => ['weight' => 45, 'title' => t('What guests say'), 'content' => $content]];
+}

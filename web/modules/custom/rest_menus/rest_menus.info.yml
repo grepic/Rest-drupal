@@ -1,7 +1,6 @@
 name: Rest Menus
 type: module
-description: 'Current menus per venue: à la carte, daily, drinks and seasonal, as
-  a page and/or PDF, with dates from and to.'
+description: 'Current menus per location: brunch, lunch, dinner, happy hour, kids, drinks, catering, daily and seasonal, with served times, as a page and/or PDF, with dates from and to.'
 package: Restaurant Site
 core_version_requirement: ^11
 dependencies:

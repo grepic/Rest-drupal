@@ -16,9 +16,25 @@ types:
           BarOrPub: Bar or pub
           CafeOrCoffeeShop: Café
           Winery: Wine bar
+          FastFoodRestaurant: Fast casual or counter service
+          Bakery: Bakery
+          Brewery: Brewery or taproom
+          IceCreamShop: Ice cream or dessert shop
       tagline:
         type: text
         label: One-line description
+      cuisine:
+        type: text
+        label: Cuisine
+        help: E.g. "New American, Seafood". Shown to search engines.
+      price_range:
+        type: select
+        label: Price range
+        options:
+          $: $
+          $$: $$
+          $$$: $$$
+          $$$$: $$$$
       address:
         type: textarea
         label: Address
@@ -32,7 +48,13 @@ types:
       hours:
         type: textarea
         label: Opening hours
-        help: One line per day or group of days.
+        help: One line per day or group of days, e.g. "Mon–Thu 11am–10pm", "Weekends
+          10am–11pm" or "Mon–Fri 11:00–23:00".
+      accessibility:
+        type: textarea
+        label: Accessibility
+        help: E.g. "Step-free entrance on Main St, accessible restroom, large-print
+          menus on request."
       reservation_email:
         type: email
         label: Send reservations and inquiries to

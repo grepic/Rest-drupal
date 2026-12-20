@@ -2,7 +2,7 @@
 
 /**
  * @file
- * Delivery links, takeaway hours and outside booking on venue pages.
+ * Own ordering, DoorDash, Uber Eats, Grubhub, ezCater, pickup and outside booking on venue pages.
  */
 
 declare(strict_types=1);
@@ -11,31 +11,60 @@ use Drupal\Core\Url;
 use Drupal\node\NodeInterface;
 
 /**
- * Implements hook_rest_venue_sections().
+ * Ordering links of a venue, own ordering first: [key, label, url] each.
  */
-function rest_ordering_rest_venue_sections(NodeInterface $venue): array {
-  $services = ['wolt' => 'Wolt', 'foodora' => 'Foodora', 'bolt_food' => 'Bolt Food', 'eshop' => ''];
+function rest_ordering_links(NodeInterface $venue): array {
+  $services = ['online' => '', 'doordash' => 'DoorDash', 'ubereats' => 'Uber Eats', 'grubhub' => 'Grubhub', 'catering' => 'ezCater'];
   $links = [];
   foreach ($services as $key => $name) {
     $field = 'field_venue_order_' . $key;
     if ($venue->hasField($field) && !$venue->get($field)->isEmpty()) {
-      $links[] = [
-        '#type' => 'link',
-        '#title' => $name ? t('Order on @service', ['@service' => $name]) : t('Order online'),
-        '#url' => Url::fromUri((string) $venue->get($field)->uri),
-        '#attributes' => ['class' => ['rest-button'], 'rel' => 'noopener'],
-      ];
+      $label = match ($key) {
+        'online' => t('Order online for pickup'),
+        'catering' => t('Order catering'),
+        default => t('Delivery with @service', ['@service' => $name]),
+      };
+      $links[] = [$key, $label, (string) $venue->get($field)->uri];
     }
   }
-  $pickup = $venue->hasField('field_venue_pickup_hours') ? (string) $venue->get('field_venue_pickup_hours')->value : '';
-  if (!$links && $pickup === '') {
+  return $links;
+}
+
+/**
+ * Implements hook_rest_venue_sections().
+ */
+function rest_ordering_rest_venue_sections(NodeInterface $venue): array {
+  $links = [];
+  foreach (rest_ordering_links($venue) as $i => [$key, $label, $uri]) {
+    $links[] = [
+      '#type' => 'link',
+      '#title' => $label,
+      '#url' => Url::fromUri($uri),
+      '#attributes' => ['class' => $i ? ['rest-button', 'rest-button-secondary'] : ['rest-button'], 'rel' => 'noopener', 'data-service' => $key],
+    ];
+  }
+  if ($venue->hasField('field_venue_waitlist_url') && !$venue->get('field_venue_waitlist_url')->isEmpty()) {
+    $links[] = [
+      '#type' => 'link',
+      '#title' => t('Join the waitlist'),
+      '#url' => Url::fromUri((string) $venue->get('field_venue_waitlist_url')->uri),
+      '#attributes' => ['class' => ['rest-button', 'rest-button-secondary'], 'rel' => 'noopener'],
+    ];
+  }
+  $value = static fn(string $f): string => $venue->hasField($f) ? trim((string) $venue->get($f)->value) : '';
+  $notes = array_filter([
+    $value('field_venue_pickup_hours') !== '' ? t('Pickup:') . ' ' . nl2br(htmlspecialchars($value('field_venue_pickup_hours'))) : '',
+    $value('field_venue_curbside') === '1' ? (string) t('Curbside pickup available.') : '',
+    htmlspecialchars($value('field_venue_delivery_note')),
+  ]);
+  if (!$links && !$notes) {
     return [];
   }
   $content = ['links' => ['#type' => 'container', '#attributes' => ['class' => ['rest-actions']]] + $links];
-  if ($pickup !== '') {
-    $content['pickup'] = ['#type' => 'html_tag', '#tag' => 'p', '#value' => t('Takeaway pickup:') . ' ' . nl2br(htmlspecialchars($pickup)), '#attributes' => ['class' => ['rest-meta']]];
+  if ($notes) {
+    $content['notes'] = ['#type' => 'html_tag', '#tag' => 'p', '#value' => implode(' ', $notes), '#attributes' => ['class' => ['rest-meta']]];
   }
-  return ['order' => ['weight' => 15, 'title' => t('Delivery and takeaway'), 'content' => $content]];
+  return ['order' => ['weight' => 15, 'title' => t('Order pickup and delivery'), 'content' => $content]];
 }
 
 /**

@@ -1,7 +1,6 @@
 name: Rest Venues
 type: module
-description: 'Venues of a restaurant group: contact, opening hours, map, video and
-  social links, "our other venues".'
+description: 'Locations of a restaurant or group: contact, opening hours (12- or 24-hour), cuisine, price range, accessibility, map, video and social links, "our other locations".'
 package: Restaurant Site
 core_version_requirement: ^11
 dependencies:

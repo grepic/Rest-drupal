@@ -1,7 +1,6 @@
 name: Rest Ordering
 type: module
-description: Delivery and takeaway links (Wolt, Foodora, Bolt Food, own e-shop), pickup
-  hours and an outside table booking system on each venue.
+description: "Pickup and delivery: own online ordering (Toast, Square, ChowNow, Olo) first, then DoorDash, Uber Eats, Grubhub and ezCater; pickup hours, curbside, outside booking or waitlist (OpenTable, Resy, Tock, SevenRooms, Yelp)."
 package: Restaurant Site
 core_version_requirement: ^11
 dependencies:

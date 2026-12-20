@@ -1,6 +1,6 @@
 name: Rest Multilingual
 type: module
-description: 'Translated venues, menus, dishes and events with core Language and Content Translation: English and German added by default, hreflang links, a language switcher in the header.'
+description: 'Translated venues, menus, dishes and events with core Language and Content Translation: Spanish added by default, hreflang links, a language switcher in the header.'
 package: Restaurant Site
 core_version_requirement: ^11
 dependencies:

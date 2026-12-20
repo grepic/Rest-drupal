@@ -34,3 +34,14 @@ function rest_core_help(string $route_name): ?string {
   }
   return NULL;
 }
+
+/**
+ * The market the site serves (us by default).
+ *
+ * @return array{code:string,currency:string,allergens:string,clock:int,locale:string}
+ */
+function rest_core_market(): array {
+  $code = (string) (\Drupal::config('rest_core.settings')->get('market') ?: 'us');
+  $code = isset(\Drupal\rest_core\Market::MARKETS[$code]) ? $code : 'us';
+  return ['code' => $code] + \Drupal\rest_core\Market::get($code);
+}

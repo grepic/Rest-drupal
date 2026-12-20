@@ -17,8 +17,9 @@ types:
         label: Type
         options:
           table: Table
-          voucher: Voucher
-          rental: Venue hire
+          voucher: Gift card
+          rental: Private event
+          catering: Catering
           apartment: Apartment
           other: Other
       venue:

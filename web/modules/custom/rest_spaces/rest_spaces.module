@@ -2,7 +2,7 @@
 
 /**
  * @file
- * Venue hire section on venue pages.
+ * Private dining and events section on venue pages.
  */
 
 declare(strict_types=1);
@@ -27,5 +27,5 @@ function rest_spaces_rest_venue_sections(NodeInterface $venue): array {
     }
     return implode(' · ', $parts);
   };
-  return ['spaces' => ['weight' => 40, 'title' => t('Private events and venue hire'), 'content' => rest_venues_cards($spaces, $meta)]];
+  return ['spaces' => ['weight' => 40, 'title' => t('Private dining & events'), 'content' => rest_venues_cards($spaces, $meta)]];
 }

@@ -23,6 +23,17 @@ types:
           drinks: Drinks
           seasonal: Seasonal
           group: Group and event menu
+          brunch: Brunch
+          lunch: Lunch
+          dinner: Dinner
+          happy_hour: Happy hour
+          kids: Kids
+          dessert: Dessert
+          catering: Catering
+      served:
+        type: text
+        label: Served
+        help: E.g. "Mon–Fri 3–6pm" for happy hour or "Sat & Sun 10am–2pm" for brunch.
       file:
         type: attachment
         label: PDF
