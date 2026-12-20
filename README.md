@@ -49,7 +49,7 @@ Built for US restaurants by default (USD, the 9 major allergens, 12-hour clock);
 | rest_multilingual | Translatable content (Spanish added), language switcher, hreflang |
 
 Recipes: `rest_base`, `rest_single_restaurant`, `rest_restaurant_group`,
-`rest_bar_and_events`, `rest_full` (everything on).
+`rest_bar_and_events`, `rest_full` (everything on), `rest_headless` (read-only JSON:API for the Next.js front end).
 
 ## Quick start
 

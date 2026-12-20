@@ -17,4 +17,9 @@ $DRUSH php:script tests/smoke.php
 # The everything recipe applies on top of a group site without errors.
 $DRUSH recipe ../recipes/rest_full
 $DRUSH pm:list --type=module --status=enabled --format=list | grep -c "^rest_" | grep -qx 23
+# The Next.js front end reads a read-only JSON:API.
+$DRUSH recipe ../recipes/rest_headless
+test "$($DRUSH cget jsonapi.settings read_only --format=string)" = "1"
+jsonapi_on=$($DRUSH php:eval 'echo (int) \Drupal::moduleHandler()->moduleExists("jsonapi");')
+test "$jsonapi_on" = "1"
 echo "All restaurant checks passed."
