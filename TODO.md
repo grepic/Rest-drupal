@@ -21,24 +21,26 @@ Legenda: **WP** = Rest-wordpress, **D** = Rest-drupal, **N** = Rest-next.
 - [x] Akce, práce (JobPosting), sváteční otevírací doba s bannerem, newsletter, GA4 se souhlasem, SEO se strukturovanými daty (Restaurant, Menu, OrderAction, kuchyně, cenová hladina) – WP, D, N
 - [x] Angličtina a španělština, anglické adresy stránek, americké ukázkové podniky – N (WP a D obsah přes Polylang/WPML a Content Translation)
 - [x] Profily a recepty: single restaurant, restaurant group, fast casual, bar and events, full – WP, D
+- [x] Filtr menu pro hosty: „bez arašídů“, „jen vegan“; jídla bez údajů o alergenech se při filtru skryjí – WP, D, N
+- [x] „Otevřeno teď · zavírá v 22:00“ podle otevírací doby a dnešních svátečních hodin – WP, D, N
+- [x] Výživové hodnoty u jídla (sodík, tuky, sacharidy, cukry, bílkoviny) i ve strukturovaných datech – WP, D, N
+- [x] Vložené rezervace a objednávky (widget OpenTable, Resy, Tock, SevenRooms, Toast, Square…) jen z jejich vlastních https domén, v sandboxu – WP, D, N
+- [x] Tým a šéfkuchař (Person), časté dotazy hostů (parkování, oblečení, děti, psi, korkovné, alergie; FAQPage), média a ocenění (award ve strukturovaných datech) – WP, D, N
 
 ### Chybí
 - [ ] Synchronizace menu z pokladny (Toast, Square, Clover API), aby se ceny neopisovaly ručně – WP, D, N
-- [ ] Vložené objednávky a rezervace (widget OpenTable/Resy/Toast na stránce) jako volba vedle odkazu – WP, D, N
-- [ ] Filtr menu podle alergenů a diet („bez arašídů“, „vegan“) – N, WP, D
-- [ ] „Otevřeno teď / zavírá v 22:00“ podle otevírací doby a svátků – N, WP, D
 - [ ] Fotogalerie a Instagram bez sledovacích skriptů – WP, D, N
 - [ ] Synchronizace otevírací doby s Google Business Profile – WP, D
-- [ ] QR kód na menu ke stolům – WP, D, N
+- [ ] QR kód na menu ke stolům (tiskový stolní štítek s odkazem na menu) – WP, D, N
+- [ ] Ukázková data jako jeden JSON pro WP, Drupal i Next (jako u měst) – WP, D, N
 - [ ] Překlad rozhraní pluginů a modulů do španělštiny (.po, interface translation) – WP, D
 - [ ] Anglické ukázkové podniky a menu i ve WP a Drupalu (seed příkaz), teď jen v N – WP, D
-- [ ] Plná výživová tabulka pro řetězce (sodík, tuky) jako volitelné pole – WP, D, N
 - [ ] Apartmány: kontrola textů pro US trh nebo vypnout ve výchozích profilech (v single restaurant už vypnuté) – WP, D
 
 ## 2. Testy a kvalita
 - [x] Unit a integrační testy WP (PHPUnit s MySQL), phpcs – WP
-- [x] Smoke test instalace z receptu (353 kontrol) – D
-- [x] Vitest (80 testů), build a kontrola stránek v CI včetně „Contains: Milk“ a „Order online“ – N
+- [x] Smoke test instalace z receptu (424 kontrol) – D
+- [x] Vitest (86 testů), build a kontrola stránek v CI včetně „Contains: Milk“ a „Order online“ – N
 - [ ] Automatický test přístupnosti (axe nebo Pa11y) a Lighthouse CI – N, WP, D
 - [ ] Playwright: rezervace, objednávka, přepnutí jazyka, menu na mobilu – N, WP, D
 
