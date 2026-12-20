@@ -210,23 +210,30 @@ final class ModelManager {
   }
 
   /**
-   * Lets the Content editor role (core recipe) work with a feature's content.
+   * Lets the editing roles work with a feature's content.
    *
-   * Sites built from the recipes get that role; without it nothing changes.
+   * Content editor comes from the core recipe; A role that does not exist is skipped.
    */
   private function grantEditor(string $bundle, array $vocabularies): void {
-    $role = $this->entityTypeManager->getStorage('user_role')->load('content_editor');
-    if (!$role) {
-      return;
+    $roles = [
+      'content_editor' => ['create %s content', 'edit any %s content', 'edit own %s content', 'delete own %s content', 'view %s revisions', 'revert %s revisions'],
+    ];
+    foreach ($roles as $id => $patterns) {
+      $role = $this->entityTypeManager->getStorage('user_role')->load($id);
+      if (!$role) {
+        continue;
+      }
+      foreach ($patterns as $pattern) {
+        $role->grantPermission(sprintf($pattern, $bundle));
+      }
+      if ($id !== 'rest_author') {
+        foreach ($vocabularies as $vid) {
+          $role->grantPermission('create terms in ' . $vid);
+          $role->grantPermission('edit terms in ' . $vid);
+        }
+      }
+      $role->save();
     }
-    foreach (['create %s content', 'edit any %s content', 'edit own %s content', 'delete own %s content', 'view %s revisions', 'revert %s revisions'] as $pattern) {
-      $role->grantPermission(sprintf($pattern, $bundle));
-    }
-    foreach ($vocabularies as $vid) {
-      $role->grantPermission('create terms in ' . $vid);
-      $role->grantPermission('edit terms in ' . $vid);
-    }
-    $role->save();
   }
 
   /**

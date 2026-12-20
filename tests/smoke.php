@@ -269,6 +269,16 @@ foreach (['/team', '/faq', '/press'] as $path) {
   $ok($res->getStatusCode() === 200, "$path listing");
 }
 
+// Admin experience: roles, Field UI, admin theme, interface translation.
+$mh = \Drupal::moduleHandler();
+foreach (['field_ui', 'views_ui', 'toolbar', 'menu_ui', 'locale'] as $m) {
+  $ok($mh->moduleExists($m), "$m is on");
+}
+$ok(\Drupal::config('system.theme')->get('admin') === 'default_admin', 'admin theme set');
+$editor = \Drupal\user\Entity\Role::load('content_editor');
+$ok($editor && $editor->hasPermission('create rest_menu content') && $editor->hasPermission('edit any rest_menu content'), 'content editor can create and edit rest_menu');
+$ok(\Drupal\user\Entity\Role::load('administrator') !== NULL, 'administrator role exists');
+
 echo "$checks checks, $failures failures\n";
 if ($failures) {
   throw new \RuntimeException("$failures smoke check(s) failed.");
