@@ -1,0 +1,9 @@
+name: Rest FAQ
+type: module
+description: 'Questions guests ask before they come (parking, dress code, kids, dogs, accessibility, corkage), listed at /faq with FAQPage structured data.'
+package: Restaurant Site
+core_version_requirement: ^11
+dependencies:
+- rest_core:rest_core
+- rest_venues:rest_venues
+rest_group: Content

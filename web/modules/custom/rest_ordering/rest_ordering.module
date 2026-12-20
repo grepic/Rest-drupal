@@ -9,6 +9,29 @@ declare(strict_types=1);
 
 use Drupal\Core\Url;
 use Drupal\node\NodeInterface;
+use Drupal\rest_ordering\Embed;
+
+/**
+ * A booking or ordering widget in a frame, or [] when the address is not an allowed service.
+ */
+function rest_ordering_embed(NodeInterface $venue, string $field, string $title): array {
+  $url = $venue->hasField($field) && !$venue->get($field)->isEmpty() ? (string) $venue->get($field)->uri : '';
+  $service = Embed::service($url);
+  if ($service === '') {
+    return [];
+  }
+  return [
+    '#type' => 'container',
+    '#attributes' => ['class' => ['rest-embed']],
+    'frame' => [
+      '#type' => 'html_tag',
+      '#tag' => 'iframe',
+      '#value' => '',
+      '#attributes' => ['src' => $url, 'title' => $title . ' (' . $service . ')', 'loading' => 'lazy', 'width' => '100%', 'height' => '640', 'style' => 'border:0', 'sandbox' => 'allow-scripts allow-forms allow-same-origin allow-popups allow-popups-to-escape-sandbox', 'referrerpolicy' => 'strict-origin-when-cross-origin'],
+    ],
+    'open' => ['#type' => 'link', '#title' => t('Open in @service', ['@service' => $service]), '#url' => Url::fromUri($url), '#attributes' => ['rel' => 'noopener'], '#prefix' => '<p class="rest-meta">', '#suffix' => '</p>'],
+  ];
+}
 
 /**
  * Ordering links of a venue, own ordering first: [key, label, url] each.
@@ -57,10 +80,11 @@ function rest_ordering_rest_venue_sections(NodeInterface $venue): array {
     $value('field_venue_curbside') === '1' ? (string) t('Curbside pickup available.') : '',
     htmlspecialchars($value('field_venue_delivery_note')),
   ]);
-  if (!$links && !$notes) {
+  $embed = rest_ordering_embed($venue, 'field_venue_order_embed', (string) t('Order online'));
+  if (!$links && !$notes && !$embed) {
     return [];
   }
-  $content = ['links' => ['#type' => 'container', '#attributes' => ['class' => ['rest-actions']]] + $links];
+  $content = ['embed' => $embed, 'links' => ['#type' => 'container', '#attributes' => ['class' => ['rest-actions']]] + $links];
   if ($notes) {
     $content['notes'] = ['#type' => 'html_tag', '#tag' => 'p', '#value' => implode(' ', $notes), '#attributes' => ['class' => ['rest-meta']]];
   }
@@ -71,6 +95,11 @@ function rest_ordering_rest_venue_sections(NodeInterface $venue): array {
  * Implements hook_rest_venue_sections_alter().
  */
 function rest_ordering_rest_venue_sections_alter(array &$sections, NodeInterface $venue): void {
+  $embed = isset($sections['book']) ? rest_ordering_embed($venue, 'field_venue_booking_embed', (string) $sections['book']['title']) : [];
+  if ($embed) {
+    $sections['book']['content'] = $embed;
+    return;
+  }
   if (isset($sections['book']) && $venue->hasField('field_venue_booking_url') && !$venue->get('field_venue_booking_url')->isEmpty()) {
     $sections['book']['content'] = [
       '#type' => 'link',

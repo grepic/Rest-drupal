@@ -16,5 +16,5 @@ test "$($DRUSH cget system.theme default --format=string)" = "rest_base"
 $DRUSH php:script tests/smoke.php
 # The everything recipe applies on top of a group site without errors.
 $DRUSH recipe ../recipes/rest_full
-$DRUSH pm:list --type=module --status=enabled --format=list | grep -c "^rest_" | grep -qx 20
+$DRUSH pm:list --type=module --status=enabled --format=list | grep -c "^rest_" | grep -qx 23
 echo "All restaurant checks passed."

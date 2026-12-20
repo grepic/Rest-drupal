@@ -97,3 +97,78 @@ function rest_venues_node_view(array &$build, NodeInterface $node, EntityViewDis
   }
   $build['#cache']['tags'][] = 'node_list';
 }
+
+/**
+ * "22:00" as "10 PM" (US clock) or "22:00".
+ */
+function rest_venues_clock(string $hm): string {
+  if ((int) (rest_core_market()['clock'] ?? 12) !== 12) {
+    return $hm;
+  }
+  [$h, $i] = array_map('intval', explode(':', $hm));
+  if ($h === 0 && $i === 0) {
+    return (string) t('midnight');
+  }
+  return ($h % 12 === 0 ? 12 : $h % 12) . ($i ? sprintf(':%02d', $i) : '') . ' ' . ($h >= 12 ? 'PM' : 'AM');
+}
+
+/**
+ * Open or closed right now, with today's holiday hours from Notices when that feature is on.
+ */
+function rest_venues_open_status(NodeInterface $venue, ?\DateTimeImmutable $now = NULL): array {
+  $unknown = ['known' => FALSE, 'open' => FALSE, 'until' => '', 'next' => '', 'in_days' => 0];
+  if (!class_exists('Drupal\\rest_seo\\OpeningHours') || !$venue->hasField('field_venue_hours')) {
+    return $unknown;
+  }
+  $now ??= new \DateTimeImmutable('now', new \DateTimeZone(date_default_timezone_get()));
+  $today = NULL;
+  if (function_exists('rest_notices_active')) {
+    foreach (rest_notices_active((int) $venue->id(), $now->format('Y-m-d')) as $n) {
+      $today = ['closed' => (bool) $n->get('field_notice_closed')->value, 'opens' => (string) $n->get('field_notice_opens')->value, 'closes' => (string) $n->get('field_notice_closes')->value];
+    }
+  }
+  return \Drupal\rest_seo\OpeningHours::status((string) $venue->get('field_venue_hours')->value, $now, $today);
+}
+
+/**
+ * "Open now · closes 10 PM" or "Closed · opens 11 AM tomorrow".
+ */
+function rest_venues_open_label(array $s): string {
+  if (!$s['known']) {
+    return '';
+  }
+  if ($s['open']) {
+    return (string) t('Open now · closes @time', ['@time' => rest_venues_clock($s['until'])]);
+  }
+  if ($s['next'] === '') {
+    return (string) t('Closed');
+  }
+  $time = rest_venues_clock($s['next']);
+  return match ($s['in_days']) {
+    0 => (string) t('Closed · opens @time', ['@time' => $time]),
+    1 => (string) t('Closed · opens @time tomorrow', ['@time' => $time]),
+    default => (string) t('Closed · opens @time @day', ['@time' => $time, '@day' => date('l', time() + $s['in_days'] * 86400)]),
+  };
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_view_alter() for node: "open now" on venue pages.
+ */
+function rest_venues_node_view_alter(array &$build, NodeInterface $node, EntityViewDisplayInterface $display): void {
+  if ($node->bundle() !== 'rest_venue' || ($build['#view_mode'] ?? '') !== 'full') {
+    return;
+  }
+  $s = rest_venues_open_status($node);
+  $label = rest_venues_open_label($s);
+  if ($label !== '') {
+    $build['rest_open_now'] = [
+      '#type' => 'html_tag',
+      '#tag' => 'p',
+      '#value' => $label,
+      '#attributes' => ['class' => ['rest-open-now', $s['open'] ? 'is-open' : 'is-closed'], 'role' => 'status'],
+      '#weight' => -50,
+    ];
+    // Changes with the clock: keep cached pages short-lived.
+    $build['#cache']['max-age'] = 600;
+  }
+}

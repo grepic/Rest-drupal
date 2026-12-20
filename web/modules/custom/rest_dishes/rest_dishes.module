@@ -16,34 +16,120 @@ use Drupal\rest_dishes\Allergens;
  *
  * @return array<string, \Drupal\node\NodeInterface[]>
  */
-function rest_dishes_for_menu(int $menu): array {
+function rest_dishes_for_menu(int $menu, array $avoid = [], array $need = []): array {
   $storage = \Drupal::entityTypeManager()->getStorage('node');
   $ids = $storage->getQuery()->accessCheck(TRUE)->condition('type', 'rest_dish')->condition('status', 1)->condition('field_dish_menu', $menu)->execute();
   $dishes = $storage->loadMultiple($ids);
   uasort($dishes, static fn($a, $b) => [(float) $a->get('field_dish_weight')->value, $a->label()] <=> [(float) $b->get('field_dish_weight')->value, $b->label()]);
   $groups = [];
   foreach ($dishes as $d) {
+    if (($avoid || $need) && !Allergens::fits((string) $d->get('field_dish_allergens')->value, (string) $d->get('field_dish_diet')->value, $avoid, $need)) {
+      continue;
+    }
     $groups[(string) $d->get('field_dish_section')->value][] = $d;
   }
   return $groups;
 }
 
 /**
+ * Nutrition facts of a dish: key => [label, value].
+ */
+function rest_dishes_nutrition(NodeInterface $d): array {
+  $rows = [
+    'sodium' => [t('Sodium'), 'mg'],
+    'fat' => [t('Total fat'), 'g'],
+    'sat_fat' => [t('Saturated fat'), 'g'],
+    'carbs' => [t('Carbohydrates'), 'g'],
+    'sugars' => [t('Sugars'), 'g'],
+    'protein' => [t('Protein'), 'g'],
+  ];
+  $out = [];
+  foreach ($rows as $key => [$label, $unit]) {
+    $field = 'field_dish_' . $key;
+    $v = $d->hasField($field) ? (string) $d->get($field)->value : '';
+    if ($v !== '') {
+      $n = (float) $v;
+      $out[$key] = [(string) $label, number_format($n, fmod($n, 1.0) ? 1 : 0) . ' ' . $unit];
+    }
+  }
+  return $out;
+}
+
+/**
+ * NutritionInformation for a dish, or NULL.
+ */
+function rest_dishes_nutrition_schema(NodeInterface $d): ?array {
+  $map = ['calories' => ['calories', ' calories'], 'sodium' => ['sodiumContent', ' mg'], 'fat' => ['fatContent', ' g'], 'sat_fat' => ['saturatedFatContent', ' g'], 'carbs' => ['carbohydrateContent', ' g'], 'sugars' => ['sugarContent', ' g'], 'protein' => ['proteinContent', ' g']];
+  $node = [];
+  foreach ($map as $key => [$prop, $unit]) {
+    $field = 'field_dish_' . $key;
+    $v = $d->hasField($field) ? (string) $d->get($field)->value : '';
+    if ($v !== '') {
+      $n = (float) $v;
+      $node[$prop] = (fmod($n, 1.0) ? rtrim(rtrim(number_format($n, 2, '.', ''), '0'), '.') : (string) (int) $n) . $unit;
+    }
+  }
+  return $node ? ['@type' => 'NutritionInformation'] + $node : NULL;
+}
+
+/**
+ * The guest's menu filter from the address: ?avoid[]=peanuts&diet[]=vegan.
+ *
+ * @return array{0: string[], 1: string[]}
+ */
+function rest_dishes_filter_request(): array {
+  $q = \Drupal::request()->query->all();
+  $avoid = array_map('strval', (array) ($q['avoid'] ?? []));
+  $need = array_map('strval', (array) ($q['diet'] ?? []));
+  return [
+    array_values(array_intersect(array_keys(Allergens::US), $avoid)),
+    array_values(array_intersect(array_keys(Allergens::DIETS), $need)),
+  ];
+}
+
+/**
+ * Filter form above a US menu (a plain GET form, so it works without JavaScript and caches per query).
+ */
+function rest_dishes_filter_form(array $avoid, array $need, bool $es): array {
+  $esc = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES);
+  $html = '<form class="rest-dish-filter" method="get"><fieldset><legend>' . $esc((string) t('Leave out dishes with')) . '</legend>';
+  foreach (array_keys(Allergens::US) as $k) {
+    $html .= '<label><input type="checkbox" name="avoid[]" value="' . $esc($k) . '"' . (in_array($k, $avoid, TRUE) ? ' checked' : '') . '> ' . $esc(Allergens::us_label($k, $es ? 1 : 0)) . '</label> ';
+  }
+  $html .= '</fieldset><fieldset><legend>' . $esc((string) t('Show only')) . '</legend>';
+  foreach (['vegan', 'vegetarian', 'gluten_free', 'dairy_free', 'halal', 'kosher'] as $k) {
+    $html .= '<label><input type="checkbox" name="diet[]" value="' . $esc($k) . '"' . (in_array($k, $need, TRUE) ? ' checked' : '') . '> ' . $esc(Allergens::DIETS[$k][$es ? 3 : 1]) . '</label> ';
+  }
+  $html .= '</fieldset><p><button type="submit" class="rest-button rest-button-secondary">' . $esc((string) t('Filter the menu')) . '</button>';
+  if ($avoid || $need) {
+    $html .= ' <a href="?">' . $esc((string) t('Show all dishes')) . '</a>';
+  }
+  $html .= '</p>';
+  if ($avoid) {
+    $html .= '<p class="rest-meta" role="status">' . $esc((string) t('Dishes without allergen information are left out. Kitchens share equipment: always tell your server about a food allergy.')) . '</p>';
+  }
+  return ['#markup' => \Drupal\Core\Render\Markup::create($html . '</form>')];
+}
+
+/**
  * Render array for a menu's dishes and the allergen legend.
  */
-function rest_dishes_build(int $menu): array {
-  $groups = rest_dishes_for_menu($menu);
-  if (!$groups) {
-    return [];
-  }
-  $langcode = \Drupal::languageManager()->getCurrentLanguage()->getId();
+function rest_dishes_build(int $menu, bool $filter = FALSE): array {
   $us = rest_core_market()['allergens'] === 'us';
+  $langcode = \Drupal::languageManager()->getCurrentLanguage()->getId();
+  [$avoid, $need] = $filter && $us ? rest_dishes_filter_request() : [[], []];
+  $groups = rest_dishes_for_menu($menu, $avoid, $need);
+  $form = $filter && $us ? rest_dishes_filter_form($avoid, $need, str_starts_with($langcode, 'es')) : [];
+  $cache = ['tags' => ['node_list', 'config:rest_core.settings'], 'contexts' => ['url.query_args:avoid', 'url.query_args:diet']];
+  if (!$groups) {
+    return $form && ($avoid || $need) ? ['#type' => 'container', '#attributes' => ['class' => ['rest-dishes']], '#cache' => $cache, 'form' => $form, 'none' => ['#type' => 'html_tag', '#tag' => 'p', '#value' => (string) t('No dishes match. Ask your server: the kitchen may be able to adapt a dish.')]] : [];
+  }
   $lang = str_starts_with($langcode, 'cs') ? 0 : 1;
   $es = str_starts_with($langcode, 'es');
   $used = [];
   $raw = FALSE;
   $kcal = FALSE;
-  $build = ['#type' => 'container', '#attributes' => ['class' => ['rest-dishes']], '#cache' => ['tags' => ['node_list', 'config:rest_core.settings']]];
+  $build = ['#type' => 'container', '#attributes' => ['class' => ['rest-dishes']], '#cache' => $cache, 'form' => $form];
   $value = static fn($d, string $key): string => $d->hasField('field_dish_' . $key) ? (string) $d->get('field_dish_' . $key)->value : '';
   foreach ($groups as $section => $dishes) {
     $items = [];
@@ -66,13 +152,15 @@ function rest_dishes_build(int $menu): array {
       $meta = implode(' · ', array_filter([$value($d, 'portion'), $cal !== '' ? t('@n cal', ['@n' => number_format((float) $cal)]) : '', implode(', ', $diets)]));
       $items[] = [
         '#type' => 'inline_template',
-        '#template' => '<div class="rest-dish-head"><span>{{ name }}</span><span class="rest-dish-price">{{ price }}</span></div>{% if summary %}<p>{{ summary }}</p>{% endif %}{% if meta or allergens %}<p class="rest-meta">{{ meta }}{% if allergens %} <span class="rest-allergens">{{ allergens }}</span>{% endif %}</p>{% endif %}',
+        '#template' => '<div class="rest-dish-head"><span>{{ name }}</span><span class="rest-dish-price">{{ price }}</span></div>{% if summary %}<p>{{ summary }}</p>{% endif %}{% if meta or allergens %}<p class="rest-meta">{{ meta }}{% if allergens %} <span class="rest-allergens">{{ allergens }}</span>{% endif %}</p>{% endif %}{% if nutrition %}<details class="rest-nutrition"><summary>{{ nutrition_title }}</summary><dl>{% for row in nutrition %}<div><dt>{{ row.0 }}</dt><dd>{{ row.1 }}</dd></div>{% endfor %}</dl></details>{% endif %}',
         '#context' => [
           'name' => $d->label() . ($is_raw ? '*' : ''),
           'price' => $value($d, 'price'),
           'summary' => (string) $d->get('field_rest_summary')->value,
           'meta' => $meta,
           'allergens' => $allergens,
+          'nutrition' => array_values(rest_dishes_nutrition($d)),
+          'nutrition_title' => (string) t('Nutrition'),
         ],
       ];
     }
@@ -110,6 +198,6 @@ function rest_dishes_build(int $menu): array {
  */
 function rest_dishes_node_view(array &$build, NodeInterface $node, EntityViewDisplayInterface $display, string $view_mode): void {
   if ($node->bundle() === 'rest_menu' && in_array($view_mode, ['full', 'default'], TRUE)) {
-    $build['rest_dishes'] = rest_dishes_build((int) $node->id()) + ['#weight' => 60];
+    $build['rest_dishes'] = rest_dishes_build((int) $node->id(), TRUE) + ['#weight' => 60];
   }
 }

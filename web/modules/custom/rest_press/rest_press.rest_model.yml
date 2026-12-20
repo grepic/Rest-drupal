@@ -1,0 +1,30 @@
+types:
+  rest_press:
+    label: Press mention or award
+    label_plural: Press & awards
+    description: An article about the restaurant or an award it won.
+    path: press
+    sort:
+      field: date
+      order: DESC
+    fields:
+      kind:
+        type: select
+        label: Kind
+        options:
+          press: Press mention
+          award: Award
+      outlet:
+        type: text
+        label: Publication or awarding body
+        required: true
+      date:
+        type: date
+        label: Date
+      url:
+        type: url
+        label: Link to the article or award
+      venue:
+        type: post
+        label: Venue
+        bundle: rest_venue

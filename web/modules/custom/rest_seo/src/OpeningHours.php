@@ -193,4 +193,102 @@ final class OpeningHours {
 			self::parse( $text )
 		);
 	}
+
+	/** "23:30" => 1410. */
+	private static function minutes( string $hm ): int {
+		list( $h, $i ) = array_map( 'intval', explode( ':', $hm ) );
+		return $h * 60 + $i;
+	}
+
+	/**
+	 * Opening intervals per weekday (0 = Monday) in minutes from midnight.
+	 * A close at or before the opening time runs past midnight (closes + 1440).
+	 *
+	 * @return array<int,array<int,array{0:int,1:int}>>
+	 */
+	public static function intervals( string $text ): array {
+		$out = array_fill( 0, 7, array() );
+		foreach ( self::parse( $text ) as $spec ) {
+			$o = self::minutes( $spec['opens'] );
+			$c = self::minutes( $spec['closes'] );
+			if ( $c <= $o ) {
+				$c += 1440;
+			}
+			foreach ( $spec['dayOfWeek'] as $day ) {
+				$out[ (int) array_search( $day, self::DAYS, true ) ][] = array( $o, $c );
+			}
+		}
+		foreach ( $out as &$list ) {
+			usort( $list, static fn( $a, $b ) => $a[0] <=> $b[0] );
+		}
+		return $out;
+	}
+
+	/**
+	 * Whether the venue is open at $now, and when it closes or next opens.
+	 * $today overrides today's hours (holidays): ['closed' => true] or ['opens' => '10:00', 'closes' => '15:00'].
+	 *
+	 * @return array{known:bool,open:bool,until:string,next:string,in_days:int}
+	 */
+	public static function status( string $text, \DateTimeImmutable $now, ?array $today = null ): array {
+		$days = self::intervals( $text );
+		if ( ! array_filter( $days ) && null === $today ) {
+			return array(
+				'known'   => false,
+				'open'    => false,
+				'until'   => '',
+				'next'    => '',
+				'in_days' => 0,
+			);
+		}
+		$dow = ( (int) $now->format( 'N' ) ) - 1;
+		$min = (int) $now->format( 'G' ) * 60 + (int) $now->format( 'i' );
+		if ( null !== $today ) {
+			$days[ $dow ] = ! empty( $today['closed'] ) || empty( $today['opens'] ) || empty( $today['closes'] ) ? array() : array( array( self::minutes( $today['opens'] ), self::minutes( $today['closes'] ) <= self::minutes( $today['opens'] ) ? self::minutes( $today['closes'] ) + 1440 : self::minutes( $today['closes'] ) ) );
+		}
+		$fmt = static fn( int $m ): string => sprintf( '%02d:%02d', intdiv( $m % 1440, 60 ), $m % 60 );
+		// Still open from last night.
+		foreach ( $days[ ( $dow + 6 ) % 7 ] as $iv ) {
+			if ( $iv[1] > 1440 && $min < $iv[1] - 1440 ) {
+				return array(
+					'known'   => true,
+					'open'    => true,
+					'until'   => $fmt( $iv[1] ),
+					'next'    => '',
+					'in_days' => 0,
+				);
+			}
+		}
+		foreach ( $days[ $dow ] as $iv ) {
+			if ( $min >= $iv[0] && $min < $iv[1] ) {
+				return array(
+					'known'   => true,
+					'open'    => true,
+					'until'   => $fmt( $iv[1] ),
+					'next'    => '',
+					'in_days' => 0,
+				);
+			}
+		}
+		for ( $add = 0; $add < 8; $add++ ) {
+			foreach ( $days[ ( $dow + $add ) % 7 ] as $iv ) {
+				if ( $add > 0 || $iv[0] > $min ) {
+					return array(
+						'known'   => true,
+						'open'    => false,
+						'until'   => '',
+						'next'    => $fmt( $iv[0] ),
+						'in_days' => $add,
+					);
+				}
+			}
+		}
+		return array(
+			'known'   => true,
+			'open'    => false,
+			'until'   => '',
+			'next'    => '',
+			'in_days' => 0,
+		);
+	}
 }

@@ -218,6 +218,57 @@ $langs = array_keys(\Drupal::languageManager()->getLanguages());
 $ok(in_array('es', $langs, TRUE) && count($langs) >= 2, 'Spanish added: ' . implode(',', $langs));
 $ok(\Drupal::service('content_translation.manager')->isEnabled('node', 'rest_dish') && !\Drupal::service('content_translation.manager')->isEnabled('node', 'rest_request'), 'dishes translatable, reservations not');
 
+// 10. Guest tools: menu filter, nutrition, open now, widgets, team, FAQ, press.
+$filterMenu = $mk(['type' => 'rest_menu', 'title' => 'Filter test menu']);
+$mk(['type' => 'rest_dish', 'title' => 'Peanut noodles', 'field_dish_menu' => $filterMenu->id(), 'field_dish_price' => '$16', 'field_dish_allergens' => 'peanuts, wheat, soy', 'field_dish_diet' => 'vegan']);
+$mk(['type' => 'rest_dish', 'title' => 'Garden salad', 'field_dish_menu' => $filterMenu->id(), 'field_dish_price' => '$12', 'field_dish_allergens' => 'none', 'field_dish_diet' => 'vegan, gluten_free', 'field_dish_sodium' => '310', 'field_dish_protein' => '4.5']);
+$mk(['type' => 'rest_dish', 'title' => 'Mystery special', 'field_dish_menu' => $filterMenu->id(), 'field_dish_price' => '$20']);
+$names = static fn(array $g): array => array_map(static fn($n) => $n->label(), array_merge(...array_values($g)));
+$ok($names(rest_dishes_for_menu((int) $filterMenu->id(), ['peanuts'])) === ['Garden salad'], 'allergen filter leaves out unknown and matching dishes');
+$ok(count(rest_dishes_for_menu((int) $filterMenu->id(), [], ['vegan'])) === 1 && count($names(rest_dishes_for_menu((int) $filterMenu->id(), [], ['vegan']))) === 2, 'diet filter');
+\Drupal::requestStack()->push(Request::create('/menu', 'GET', ['avoid' => ['peanuts', 'bogus']]));
+$html = (string) \Drupal::service('renderer')->renderInIsolation(rest_dishes_build((int) $filterMenu->id(), TRUE));
+\Drupal::requestStack()->pop();
+$ok(str_contains($html, 'Garden salad') && !str_contains($html, 'Peanut noodles') && str_contains($html, 'value="peanuts" checked') && str_contains($html, 'without allergen information'), 'menu filter form and result');
+$ok(str_contains($html, '310 mg') && str_contains($html, '4.5 g'), 'nutrition facts');
+$salad = current($etm->getStorage('node')->loadByProperties(['type' => 'rest_dish', 'title' => 'Garden salad']));
+$ok((rest_dishes_nutrition_schema($salad)['sodiumContent'] ?? '') === '310 mg', 'NutritionInformation');
+$ok(\Drupal\rest_dishes\Allergens::fits('', 'vegan', ['peanuts'], []) === FALSE, 'no allergen data is not safe');
+
+$tz = new \DateTimeZone('America/Chicago');
+$hours = "Mon thru Thu 11am–10pm\nFri & Sat 11 AM - 1 AM";
+$st = \Drupal\rest_seo\OpeningHours::status($hours, new \DateTimeImmutable('2027-01-04 12:00', $tz));
+$ok($st['open'] && $st['until'] === '22:00', 'open now until 10 PM');
+$st = \Drupal\rest_seo\OpeningHours::status($hours, new \DateTimeImmutable('2027-01-09 00:30', $tz));
+$ok($st['open'] && $st['until'] === '01:00', 'still open after midnight');
+$ok(rest_venues_clock('22:00') === '10 PM' && rest_venues_clock('09:30') === '9:30 AM', 'US clock');
+$allDay = $mk(['type' => 'rest_venue', 'title' => 'All Day Diner', 'field_venue_hours' => 'Daily 12am-11:59pm', 'field_venue_booking_embed' => 'https://www.opentable.com/widget/reservation/loader?rid=1', 'field_venue_order_embed' => 'https://evil.example/order']);
+$ok(str_starts_with(rest_venues_open_label(\Drupal\rest_seo\OpeningHours::status('Daily 12am-11:59pm', new \DateTimeImmutable('2027-01-04 12:00', $tz))), 'Open now') && rest_venues_open_status($allDay)['known'], 'open now label');
+$ok(rest_venues_open_label(\Drupal\rest_seo\OpeningHours::status($hours, new \DateTimeImmutable('2027-01-04 22:30', $tz))) === 'Closed · opens 11 AM tomorrow', 'closed label with next opening');
+$html = (string) \Drupal::service('renderer')->renderInIsolation($etm->getViewBuilder('node')->view($allDay, 'full'));
+$ok(str_contains($html, 'rest-open-now'), 'open now on the venue page');
+$ok(str_contains($html, '<iframe src="https://www.opentable.com/widget/reservation/loader?rid=1"') && str_contains($html, 'sandbox=') && !str_contains($html, 'evil.example'), 'booking widget framed only from the booking service');
+$ok(\Drupal\rest_ordering\Embed::service('https://resy.com.evil.com/') === '' && \Drupal\rest_ordering\Embed::service('https://widgets.resy.com/') === 'Resy', 'widget hosts');
+
+foreach (['rest_person', 'rest_faq', 'rest_press'] as $t) {
+  $ok((bool) $etm->getStorage('node_type')->load($t), "node type $t");
+}
+$chef = $mk(['type' => 'rest_person', 'title' => 'Alex Rivera', 'field_person_role' => 'Executive Chef', 'field_person_venue' => $allDay->id(), 'field_person_awards' => "Best New Chef (2025)\n", 'field_person_instagram' => 'https://evil.example/x']);
+$p = rest_team_jsonld($chef);
+$ok(($p['jobTitle'] ?? '') === 'Executive Chef' && ($p['award'] ?? []) === ['Best New Chef (2025)'] && !isset($p['sameAs']), 'Person structured data');
+$mk(['type' => 'rest_faq', 'title' => 'Is there parking?', 'field_faq_topic' => 'Parking', 'field_rest_body' => ['value' => '<p>Free lot behind the building.</p>', 'format' => 'basic_html']]);
+$faq = rest_faq_jsonld(rest_faq_items());
+$ok($faq['@type'] === 'FAQPage' && ($faq['mainEntity'][0]['acceptedAnswer']['text'] ?? '') === 'Free lot behind the building.', 'FAQPage structured data');
+$mk(['type' => 'rest_press', 'title' => 'Bib Gourmand', 'field_press_kind' => 'award', 'field_press_outlet' => 'Example Guide', 'field_press_venue' => $allDay->id()]);
+$g = rest_seo_graph($allDay, FALSE);
+$ok(($g[0]['award'] ?? []) === ['Bib Gourmand (Example Guide)'], 'awards in Restaurant structured data');
+$html = (string) \Drupal::service('renderer')->renderInIsolation($etm->getViewBuilder('node')->view($allDay, 'full'));
+$ok(str_contains($html, 'Meet the team') && str_contains($html, 'Alex Rivera') && str_contains($html, 'Is there parking?'), 'team and FAQ on the venue page');
+foreach (['/team', '/faq', '/press'] as $path) {
+  $res = \Drupal::service('http_kernel')->handle(Request::create($path));
+  $ok($res->getStatusCode() === 200, "$path listing");
+}
+
 echo "$checks checks, $failures failures\n";
 if ($failures) {
   throw new \RuntimeException("$failures smoke check(s) failed.");

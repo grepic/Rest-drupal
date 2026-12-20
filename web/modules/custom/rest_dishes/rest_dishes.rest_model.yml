@@ -41,6 +41,25 @@ types:
         label: Served raw or undercooked, or can be
         help: Adds an asterisk and the consumer advisory under the menu (FDA Food
           Code 3-603.11).
+      sodium:
+        type: number
+        label: Sodium (mg)
+        help: 'Optional nutrition facts, for chains and guests who ask. Shown under "Nutrition".'
+      fat:
+        type: number
+        label: Total fat (g)
+      sat_fat:
+        type: number
+        label: Saturated fat (g)
+      carbs:
+        type: number
+        label: Carbohydrates (g)
+      sugars:
+        type: number
+        label: Sugars (g)
+      protein:
+        type: number
+        label: Protein (g)
       weight:
         type: number
         label: Order

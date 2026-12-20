@@ -15,4 +15,7 @@ install:
 - rest_jobs
 - rest_newsletter
 - rest_analytics
+- rest_team
+- rest_faq
+- rest_press
 - rest_multilingual

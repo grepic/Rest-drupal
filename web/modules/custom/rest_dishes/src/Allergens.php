@@ -116,4 +116,29 @@ final class Allergens {
 	public static function label( int $n, int $lang = 0 ): string {
 		return self::LIST[ $n ][ $lang ] ?? '';
 	}
+
+  /**
+   * Whether a dish suits a guest who avoids some US allergens and wants some diet labels.
+   *
+   * A dish with no allergen information never passes an allergen filter:
+   * unknown is not safe. Write "none" on a dish that was checked and has no
+   * major allergens.
+   *
+   * @param string[] $avoid
+   *   US allergen keys.
+   * @param string[] $need
+   *   Diet keys.
+   */
+  public static function fits(string $allergens, string $diet, array $avoid, array $need): bool {
+    $avoid = array_values(array_intersect(array_keys(self::US), $avoid));
+    if ($avoid) {
+      $text = strtolower(trim($allergens));
+      if ($text === '' || array_intersect($avoid, self::us($text))) {
+        return FALSE;
+      }
+    }
+    $need = array_values(array_intersect(array_keys(self::DIETS), $need));
+    return !array_diff($need, self::diets($diet));
+  }
+
 }

@@ -1,0 +1,9 @@
+name: Rest Press & Awards
+type: module
+description: 'Press mentions and awards (Michelin, James Beard, Wine Spectator, local "best of" lists) listed at /press, awards also in the Restaurant structured data.'
+package: Restaurant Site
+core_version_requirement: ^11
+dependencies:
+- rest_core:rest_core
+- rest_venues:rest_venues
+rest_group: Content

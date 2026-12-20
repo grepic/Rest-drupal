@@ -1,0 +1,40 @@
+<?php
+
+/**
+ * @file
+ * Awards in the venues' structured data.
+ */
+
+declare(strict_types=1);
+
+use Drupal\node\NodeInterface;
+
+/**
+ * Awards that apply to a venue: "Bib Gourmand (Example Guide)".
+ *
+ * @return string[]
+ */
+function rest_press_awards(int $venue): array {
+  $out = [];
+  foreach (rest_venues_items_for('rest_press', $venue) as $p) {
+    if ($p->get('field_press_kind')->value === 'award') {
+      $out[] = $p->label() . ' (' . $p->get('field_press_outlet')->value . ')';
+    }
+  }
+  return $out;
+}
+
+/**
+ * Implements hook_rest_seo_graph_alter().
+ */
+function rest_press_rest_seo_graph_alter(array &$graph, ?NodeInterface $node): void {
+  if (!$node || $node->bundle() !== 'rest_venue') {
+    return;
+  }
+  $awards = rest_press_awards((int) $node->id());
+  foreach ($graph as &$item) {
+    if ($awards && in_array($item['@type'] ?? '', ['Restaurant', 'BarOrPub', 'CafeOrCoffeeShop', 'FoodEstablishment', 'Bakery', 'Brewery', 'Winery'], TRUE)) {
+      $item['award'] = $awards;
+    }
+  }
+}

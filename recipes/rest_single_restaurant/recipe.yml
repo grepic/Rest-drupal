@@ -11,3 +11,6 @@ install:
 - rest_events
 - rest_newsletter
 - rest_analytics
+- rest_team
+- rest_faq
+- rest_press

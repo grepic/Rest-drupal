@@ -1,0 +1,59 @@
+<?php
+
+/**
+ * @file
+ * FAQPage structured data and the questions on venue pages.
+ */
+
+declare(strict_types=1);
+
+use Drupal\node\NodeInterface;
+
+/**
+ * Published questions for a venue (and those for all venues), in order.
+ *
+ * @return \Drupal\node\NodeInterface[]
+ */
+function rest_faq_items(?int $venue = NULL): array {
+  $items = rest_venues_items_for('rest_faq', $venue);
+  uasort($items, static fn($a, $b) => [(float) $a->get('field_faq_weight')->value, $a->label()] <=> [(float) $b->get('field_faq_weight')->value, $b->label()]);
+  return $items;
+}
+
+/**
+ * FAQPage node for questions.
+ */
+function rest_faq_jsonld(array $items): array {
+  return [
+    '@type' => 'FAQPage',
+    'mainEntity' => array_values(array_map(static fn(NodeInterface $q) => [
+      '@type' => 'Question',
+      'name' => $q->label(),
+      'acceptedAnswer' => ['@type' => 'Answer', 'text' => trim(strip_tags((string) $q->get('field_rest_body')->value))],
+    ], $items)),
+  ];
+}
+
+/**
+ * Implements hook_rest_seo_graph_alter().
+ */
+function rest_faq_rest_seo_graph_alter(array &$graph, ?NodeInterface $node): void {
+  if (\Drupal::routeMatch()->getRouteName() === 'view.rest_faq.page_1' && ($items = rest_faq_items())) {
+    $graph[] = rest_faq_jsonld($items);
+  }
+}
+
+/**
+ * Implements hook_rest_venue_sections().
+ */
+function rest_faq_rest_venue_sections(NodeInterface $venue): array {
+  $items = rest_faq_items((int) $venue->id());
+  if (!$items) {
+    return [];
+  }
+  $content = ['#type' => 'container', '#attributes' => ['class' => ['rest-faq']]];
+  foreach ($items as $q) {
+    $content[] = ['#type' => 'details', '#title' => $q->label(), 'answer' => ['#type' => 'processed_text', '#text' => (string) $q->get('field_rest_body')->value, '#format' => (string) ($q->get('field_rest_body')->format ?: 'basic_html')]];
+  }
+  return ['faq' => ['weight' => 80, 'title' => t('Good to know'), 'content' => $content]];
+}

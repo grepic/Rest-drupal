@@ -1,0 +1,23 @@
+types:
+  rest_faq:
+    label: Question
+    label_plural: FAQ
+    description: A question guests ask, with its answer in the body.
+    path: faq
+    sort:
+      field: weight
+      order: ASC
+    fields:
+      topic:
+        type: text
+        label: Topic
+        help: E.g. Parking, Dress code, Kids, Dogs and patio, Accessibility, Wine and corkage.
+      venue:
+        type: post
+        label: Venue
+        bundle: rest_venue
+        help: Leave empty if it applies to all venues.
+      weight:
+        type: number
+        label: Order
+        hidden: true

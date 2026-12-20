@@ -1,0 +1,30 @@
+types:
+  rest_person:
+    label: Team member
+    label_plural: Team
+    description: A chef or team member with a short bio.
+    path: team
+    sort:
+      field: weight
+      order: ASC
+    fields:
+      role:
+        type: text
+        label: Role
+        required: true
+        help: E.g. Executive Chef, Pastry Chef, General Manager, Beverage Director.
+      venue:
+        type: post
+        label: Venue
+        bundle: rest_venue
+      awards:
+        type: textarea
+        label: Awards and recognition
+        help: 'One per line, e.g. "James Beard semifinalist, Best Chef Southeast (2025)".'
+      instagram:
+        type: url
+        label: Instagram
+      weight:
+        type: number
+        label: Order
+        hidden: true

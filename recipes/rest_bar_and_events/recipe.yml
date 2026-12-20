@@ -8,3 +8,6 @@ install:
 - rest_events
 - rest_reviews
 - rest_analytics
+- rest_team
+- rest_faq
+- rest_press

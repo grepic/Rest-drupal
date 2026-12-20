@@ -34,3 +34,20 @@ h1, h2, h3 { font-family: Georgia, "Iowan Old Style", "Times New Roman", serif; 
 .rest-request input:not([type=checkbox]), .rest-request select, .rest-request textarea { font: inherit; font-size: 16px; padding: .75rem .85rem; min-height: 44px; border: 1px solid var(--rest-muted); border-radius: 6px; width: 100%; box-sizing: border-box; background: #fff; }
 .rest-row { display: grid; gap: 0 1rem; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); }
 .rest-hp { position: absolute; left: -9999px; }
+/* Menu filter, nutrition, open now, team, FAQ, press, widgets. */
+.rest-dish-filter fieldset { border: 1px solid currentColor; border-radius: 6px; margin: 0 0 .75rem; padding: .5rem .75rem; }
+.rest-dish-filter label { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; margin-right: .75rem; }
+.rest-nutrition dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .25rem 1rem; margin: .25rem 0 0; }
+.rest-nutrition dt { font-weight: 600; }
+.rest-nutrition dd { margin: 0; }
+.rest-open-now { font-weight: 700; }
+.rest-open-now.is-open::before { content: "● "; color: #1a7f37; }
+.rest-open-now.is-closed::before { content: "● "; color: #a40e26; }
+.rest-team { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); list-style: none; padding: 0; }
+.rest-team img { width: 100%; height: auto; border-radius: 6px; }
+.rest-faq details { border-bottom: 1px solid currentColor; padding: .75rem 0; }
+.rest-faq summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.rest-press { list-style: none; padding: 0; }
+.rest-press li { margin-bottom: 1rem; }
+.rest-press-award strong::before { content: "★ "; }
+.rest-embed iframe { display: block; max-width: 100%; }

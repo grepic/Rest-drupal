@@ -35,3 +35,11 @@ types:
       waitlist_url:
         type: url
         label: Join the waitlist (Yelp, Toast, Waitwhile)
+      booking_embed:
+        type: url
+        label: Booking widget on the page (OpenTable, Resy, Tock, SevenRooms)
+        help: The widget address the service gives you. Shown in the page instead of a button; only these services are allowed.
+      order_embed:
+        type: url
+        label: Ordering widget on the page (Toast, Square, ChowNow, Olo)
+        help: Shown above the ordering buttons; only these services are allowed.

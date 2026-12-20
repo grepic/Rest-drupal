@@ -1,0 +1,48 @@
+<?php
+
+/**
+ * @file
+ * Person structured data for team members.
+ */
+
+declare(strict_types=1);
+
+use Drupal\node\NodeInterface;
+
+/**
+ * Person node for a team member.
+ */
+function rest_team_jsonld(NodeInterface $p): array {
+  $venue = $p->get('field_person_venue')->entity;
+  $insta = (string) $p->get('field_person_instagram')->uri;
+  $awards = array_values(array_filter(array_map('trim', explode("\n", (string) $p->get('field_person_awards')->value))));
+  return array_filter([
+    '@type' => 'Person',
+    'name' => $p->label(),
+    'jobTitle' => (string) $p->get('field_person_role')->value,
+    'url' => $p->toUrl('canonical', ['absolute' => TRUE])->toString(),
+    'worksFor' => $venue ? ['@type' => 'Restaurant', 'name' => $venue->label()] : NULL,
+    'award' => $awards ?: NULL,
+    'sameAs' => str_starts_with($insta, 'https://www.instagram.com/') || str_starts_with($insta, 'https://instagram.com/') ? [$insta] : NULL,
+  ]);
+}
+
+/**
+ * Implements hook_rest_seo_graph_alter().
+ */
+function rest_team_rest_seo_graph_alter(array &$graph, ?NodeInterface $node): void {
+  if ($node && $node->bundle() === 'rest_person') {
+    $graph[] = rest_team_jsonld($node);
+  }
+}
+
+/**
+ * Implements hook_rest_venue_sections().
+ */
+function rest_team_rest_venue_sections(NodeInterface $venue): array {
+  $team = array_filter(rest_venues_items_for('rest_person', (int) $venue->id()), static fn(NodeInterface $p) => (int) $p->get('field_person_venue')->target_id === (int) $venue->id());
+  if (!$team) {
+    return [];
+  }
+  return ['team' => ['weight' => 40, 'title' => t('Meet the team'), 'content' => rest_venues_cards($team, static fn(NodeInterface $p) => (string) $p->get('field_person_role')->value)]];
+}

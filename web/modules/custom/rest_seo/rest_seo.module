@@ -140,7 +140,7 @@ function rest_seo_graph(?NodeInterface $node, bool $front): array {
               'name' => $d->label(),
               'description' => rest_seo_value($d, 'field_rest_summary'),
               'offers' => $price !== '' ? ['@type' => 'Offer', 'price' => $price, 'priceCurrency' => $currency] : NULL,
-              'nutrition' => $cal !== '' ? ['@type' => 'NutritionInformation', 'calories' => $cal . ' calories'] : NULL,
+              'nutrition' => function_exists('rest_dishes_nutrition_schema') ? rest_dishes_nutrition_schema($d) : ($cal !== '' ? ['@type' => 'NutritionInformation', 'calories' => $cal . ' calories'] : NULL),
               'suitableForDiet' => $diets ? array_map(static fn($x) => 'https://schema.org/' . $x, $diets) : NULL,
             ]);
           }, $dishes);
@@ -182,6 +182,7 @@ function rest_seo_graph(?NodeInterface $node, bool $front): array {
       ]);
       break;
   }
+  \Drupal::moduleHandler()->alter('rest_seo_graph', $graph, $node);
   return $graph;
 }
 

@@ -1,0 +1,9 @@
+name: Rest Team
+type: module
+description: 'Chef and team pages: role, venue, short bio, awards and an Instagram profile, listed at /team.'
+package: Restaurant Site
+core_version_requirement: ^11
+dependencies:
+- rest_core:rest_core
+- rest_venues:rest_venues
+rest_group: Content
