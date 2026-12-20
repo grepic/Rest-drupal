@@ -14,3 +14,8 @@ install:
 - rest_team
 - rest_faq
 - rest_press
+config:
+  actions:
+    rest_base.settings:
+      simpleConfigUpdate:
+        design: calm

@@ -1,0 +1,7 @@
+rest_base.settings:
+  type: theme_settings
+  label: 'rest_base settings'
+  mapping:
+    design:
+      type: string
+      label: 'Design'

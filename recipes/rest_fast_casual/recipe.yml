@@ -12,3 +12,8 @@ install:
 - rest_jobs
 - rest_newsletter
 - rest_analytics
+config:
+  actions:
+    rest_base.settings:
+      simpleConfigUpdate:
+        design: fresh

@@ -279,6 +279,21 @@ $editor = \Drupal\user\Entity\Role::load('content_editor');
 $ok($editor && $editor->hasPermission('create rest_menu content') && $editor->hasPermission('edit any rest_menu content'), 'content editor can create and edit rest_menu');
 $ok(\Drupal\user\Entity\Role::load('administrator') !== NULL, 'administrator role exists');
 
+// Designs: one theme setting picks the look; every design is in designs.css.
+$theme_path = \Drupal::service('extension.list.theme')->getPath('rest_base');
+$designs_css = (string) file_get_contents(DRUPAL_ROOT . '/' . $theme_path . '/css/designs.css');
+foreach (['calm', 'bistro', 'night', 'fresh'] as $d) {
+  $ok(str_contains($designs_css, '[data-design="' . $d . '"]'), "design $d in designs.css");
+}
+$ok(in_array((string) \Drupal::config('rest_base.settings')->get('design'), ['calm', 'bistro', 'night', 'fresh'], TRUE), 'a design is chosen');
+$vars = ['html_attributes' => new \Drupal\Core\Template\Attribute()];
+
+if (!function_exists('rest_base_preprocess_html')) {
+  require_once DRUPAL_ROOT . '/' . $theme_path . '/rest_base.theme';
+}
+rest_base_preprocess_html($vars);
+$ok(in_array((string) $vars['html_attributes']['data-design'], ['calm', 'bistro', 'night', 'fresh'], TRUE), 'page carries data-design');
+
 echo "$checks checks, $failures failures\n";
 if ($failures) {
   throw new \RuntimeException("$failures smoke check(s) failed.");

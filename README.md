@@ -82,3 +82,7 @@ vlastní objednávky a rozvoz (DoorDash, Uber Eats, Grubhub, ezCater), rezervace
 nabídky práce, newsletter, analytika se souhlasem, více jazyků a SEO se
 strukturovanými daty. Každou funkci zapnete nebo vypnete jako modul. Každý podnik má na
 své stránce stejné sekce ve stejném pořadí.
+
+## Designy
+
+Šablona má 4 designy se stejným HTML, v css/designs.css. Vybírají se v Vzhled → Nastavení → (téma) → Design; recepty nastaví výchozí design podle typu webu. Barvy a písma odpovídají Next.js šabloně a splňují kontrast WCAG 2.1 AA.

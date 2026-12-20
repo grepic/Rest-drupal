@@ -19,3 +19,8 @@ install:
 - rest_faq
 - rest_press
 - rest_multilingual
+config:
+  actions:
+    rest_base.settings:
+      simpleConfigUpdate:
+        design: calm

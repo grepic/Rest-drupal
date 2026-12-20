@@ -1,0 +1,18 @@
+{
+  "calm": {
+    "label": "Calm",
+    "note": "Plenty of white space, serif headings, short texts. For a restaurant or a group of restaurants."
+  },
+  "bistro": {
+    "label": "Bistro",
+    "note": "Warm colors, rounded cards and photos up front. For a bistro, caf\u00e9 or fast casual spot."
+  },
+  "night": {
+    "label": "Night",
+    "note": "Dark look with a gold accent. For a bar, wine bar or late-night spot."
+  },
+  "fresh": {
+    "label": "Fresh",
+    "note": "Bright and quick: order and menu up front, big buttons. For fast casual, takeout and a food truck."
+  }
+}
