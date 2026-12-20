@@ -7,4 +7,5 @@ dependencies:
 - rest_core:rest_core
 - drupal:language
 - drupal:content_translation
+- drupal:locale
 rest_group: Platform

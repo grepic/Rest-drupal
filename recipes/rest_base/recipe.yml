@@ -1,7 +1,17 @@
 name: Restaurant base
 description: 'Rest Core, security, venues, menus with dishes and allergens, reservations, holiday hours, search set-up and the Rest Base theme. Every restaurant site starts here.'
 type: Site
+recipes:
+- core/recipes/administrator_role
+- core/recipes/content_editor_role
+- core/recipes/core_recommended_admin_theme
+- core/recipes/core_recommended_maintenance
 install:
+- toolbar
+- field_ui
+- views_ui
+- menu_ui
+- contextual
 - rest_core
 - rest_security
 - rest_venues
@@ -13,6 +23,14 @@ install:
 - rest_seo
 config:
   actions:
+    user.role.content_editor:
+      grantPermissions:
+      - 'access content overview'
+      - 'access toolbar'
+      - 'access contextual links'
+      - 'view the administration theme'
+      - 'access files overview'
+      - 'access taxonomy overview'
     system.theme:
       simpleConfigUpdate:
         default: rest_base

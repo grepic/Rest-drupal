@@ -201,11 +201,32 @@ final class ModelManager {
       $form->save();
       $view->save();
       $teaser->save();
+      $this->grantEditor($bundle, $t['vocabularies'] ?? []);
 
       if (!empty($t['path'])) {
         $this->listing($module, $bundle, $t);
       }
     }
+  }
+
+  /**
+   * Lets the Content editor role (core recipe) work with a feature's content.
+   *
+   * Sites built from the recipes get that role; without it nothing changes.
+   */
+  private function grantEditor(string $bundle, array $vocabularies): void {
+    $role = $this->entityTypeManager->getStorage('user_role')->load('content_editor');
+    if (!$role) {
+      return;
+    }
+    foreach (['create %s content', 'edit any %s content', 'edit own %s content', 'delete own %s content', 'view %s revisions', 'revert %s revisions'] as $pattern) {
+      $role->grantPermission(sprintf($pattern, $bundle));
+    }
+    foreach ($vocabularies as $vid) {
+      $role->grantPermission('create terms in ' . $vid);
+      $role->grantPermission('edit terms in ' . $vid);
+    }
+    $role->save();
   }
 
   /**
