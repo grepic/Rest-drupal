@@ -1,0 +1,23 @@
+types:
+  rest_venue:
+    extends: true
+    fields:
+      order_wolt:
+        type: url
+        label: Wolt link
+      order_foodora:
+        type: url
+        label: Foodora link
+      order_bolt_food:
+        type: url
+        label: Bolt Food link
+      order_eshop:
+        type: url
+        label: Own online ordering
+      pickup_hours:
+        type: textarea
+        label: Takeaway pickup hours
+      booking_url:
+        type: url
+        label: Outside table booking (Restu, Reservio, TheFork, OpenTable)
+        help: When set, the booking section links here instead of showing the form.

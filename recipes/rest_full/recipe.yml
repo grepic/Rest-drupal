@@ -1,0 +1,15 @@
+name: Everything
+description: 'Every restaurant feature on. Switch off in Extend what a venue does not need.'
+type: Site
+recipes:
+- rest_base
+install:
+- rest_vouchers
+- rest_spaces
+- rest_apartments
+- rest_events
+- rest_ordering
+- rest_jobs
+- rest_newsletter
+- rest_analytics
+- rest_multilingual

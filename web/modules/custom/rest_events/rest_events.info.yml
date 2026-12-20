@@ -1,0 +1,10 @@
+name: Rest Events
+type: module
+description: 'Events at the venues: tastings, live music, special dinners, with Event
+  structured data.'
+package: Restaurant Site
+core_version_requirement: ^11
+dependencies:
+- rest_core:rest_core
+- rest_venues:rest_venues
+rest_group: Content

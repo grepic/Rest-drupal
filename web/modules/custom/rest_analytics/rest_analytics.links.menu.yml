@@ -1,0 +1,5 @@
+rest_analytics.settings:
+  title: 'Analytics'
+  description: 'GA4 measurement ID and consent banner.'
+  route_name: rest_analytics.settings
+  parent: rest_core.features

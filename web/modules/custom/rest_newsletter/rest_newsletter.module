@@ -1,0 +1,20 @@
+<?php
+
+/**
+ * @file
+ * Email updates.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_mail().
+ */
+function rest_newsletter_mail(string $key, array &$message, array $params): void {
+  if ($key === 'confirm') {
+    $site = (string) \Drupal::config('system.site')->get('name');
+    $message['subject'] = (string) t('Confirm your email updates from @site', ['@site' => $site]);
+    $message['body'][] = (string) t('Please confirm that you want email updates. If you did not ask for them, ignore this message.');
+    $message['body'][] = $params['url'];
+  }
+}

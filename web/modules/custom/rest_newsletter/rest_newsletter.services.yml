@@ -1,0 +1,4 @@
+services:
+  rest_newsletter.manager:
+    class: Drupal\rest_newsletter\Manager
+    arguments: ['@database', '@config.factory', '@plugin.manager.mail', '@http_client', '@datetime.time', '@private_key']

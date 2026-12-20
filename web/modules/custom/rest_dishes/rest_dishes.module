@@ -1,0 +1,87 @@
+<?php
+
+/**
+ * @file
+ * Lists a menu's dishes grouped by section, with allergens.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
+use Drupal\node\NodeInterface;
+use Drupal\rest_dishes\Allergens;
+
+/**
+ * Dishes of a menu grouped by section, in order.
+ *
+ * @return array<string, \Drupal\node\NodeInterface[]>
+ */
+function rest_dishes_for_menu(int $menu): array {
+  $storage = \Drupal::entityTypeManager()->getStorage('node');
+  $ids = $storage->getQuery()->accessCheck(TRUE)->condition('type', 'rest_dish')->condition('status', 1)->condition('field_dish_menu', $menu)->execute();
+  $dishes = $storage->loadMultiple($ids);
+  uasort($dishes, static fn($a, $b) => [(float) $a->get('field_dish_weight')->value, $a->label()] <=> [(float) $b->get('field_dish_weight')->value, $b->label()]);
+  $groups = [];
+  foreach ($dishes as $d) {
+    $groups[(string) $d->get('field_dish_section')->value][] = $d;
+  }
+  return $groups;
+}
+
+/**
+ * Render array for a menu's dishes and the allergen legend.
+ */
+function rest_dishes_build(int $menu): array {
+  $groups = rest_dishes_for_menu($menu);
+  if (!$groups) {
+    return [];
+  }
+  $lang = str_starts_with(\Drupal::languageManager()->getCurrentLanguage()->getId(), 'cs') ? 0 : 1;
+  $used = [];
+  $build = ['#type' => 'container', '#attributes' => ['class' => ['rest-dishes']], '#cache' => ['tags' => ['node_list']]];
+  foreach ($groups as $section => $dishes) {
+    $items = [];
+    foreach ($dishes as $d) {
+      $all = Allergens::parse((string) $d->get('field_dish_allergens')->value);
+      $used = array_merge($used, $all);
+      $diets = array_map(static fn($k) => Allergens::DIETS[$k][$lang], Allergens::diets((string) $d->get('field_dish_diet')->value));
+      $meta = implode(' · ', array_filter([(string) $d->get('field_dish_portion')->value, implode(', ', $diets)]));
+      $items[] = [
+        '#type' => 'inline_template',
+        '#template' => '<div class="rest-dish-head"><span>{{ name }}</span><span class="rest-dish-price">{{ price }}</span></div>{% if summary %}<p>{{ summary }}</p>{% endif %}{% if meta or allergens %}<p class="rest-meta">{{ meta }}{% if allergens %} <span class="rest-allergens">({{ allergens }})</span>{% endif %}</p>{% endif %}',
+        '#context' => [
+          'name' => $d->label(),
+          'price' => (string) $d->get('field_dish_price')->value,
+          'summary' => (string) $d->get('field_rest_summary')->value,
+          'meta' => $meta,
+          'allergens' => implode(', ', $all),
+        ],
+      ];
+    }
+    $build[] = [
+      'title' => $section !== '' ? ['#type' => 'html_tag', '#tag' => 'h3', '#value' => $section] : [],
+      'list' => ['#theme' => 'item_list', '#items' => $items, '#attributes' => ['class' => ['rest-dish-list']]],
+    ];
+  }
+  if ($used) {
+    $legend = [];
+    foreach (array_keys(Allergens::LIST) as $n) {
+      $legend[] = $n . ' ' . Allergens::label($n, $lang);
+    }
+    $build['legend'] = [
+      '#type' => 'details',
+      '#title' => t('Allergens'),
+      'list' => ['#theme' => 'item_list', '#items' => $legend],
+    ];
+  }
+  return $build;
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_view() for node.
+ */
+function rest_dishes_node_view(array &$build, NodeInterface $node, EntityViewDisplayInterface $display, string $view_mode): void {
+  if ($node->bundle() === 'rest_menu' && in_array($view_mode, ['full', 'default'], TRUE)) {
+    $build['rest_dishes'] = rest_dishes_build((int) $node->id()) + ['#weight' => 60];
+  }
+}

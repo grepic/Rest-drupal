@@ -1,0 +1,9 @@
+name: Rest SEO
+type: module
+description: 'Meta descriptions, Open Graph, canonical links and structured data:
+  Restaurant with parsed opening hours, Menu with items, Event, Organization.'
+package: Restaurant Site
+core_version_requirement: ^11
+dependencies:
+- rest_core:rest_core
+rest_group: Core

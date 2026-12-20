@@ -1,0 +1,10 @@
+name: Rest Notices
+type: module
+description: 'Holiday hours, closures and short announcements: banner, today''s special
+  hours, special opening hours in structured data.'
+package: Restaurant Site
+core_version_requirement: ^11
+dependencies:
+- rest_core:rest_core
+- rest_venues:rest_venues
+rest_group: Core

@@ -1,0 +1,30 @@
+rest_newsletter.signup:
+  path: '/newsletter'
+  defaults:
+    _form: '\Drupal\rest_newsletter\Form\SignupForm'
+    _title: 'Get email updates'
+  requirements:
+    _permission: 'access content'
+rest_newsletter.link:
+  path: '/newsletter/{action}'
+  defaults:
+    _controller: '\Drupal\rest_newsletter\Controller\NewsletterController::link'
+  requirements:
+    _permission: 'access content'
+    action: 'confirm|unsubscribe'
+  options:
+    no_cache: TRUE
+rest_newsletter.admin:
+  path: '/admin/config/restaurant/newsletter'
+  defaults:
+    _form: '\Drupal\rest_newsletter\Form\SettingsForm'
+    _title: 'Email updates'
+  requirements:
+    _permission: 'administer site configuration'
+rest_newsletter.export:
+  path: '/admin/config/restaurant/newsletter/export'
+  defaults:
+    _controller: '\Drupal\rest_newsletter\Controller\NewsletterController::export'
+  requirements:
+    _permission: 'administer site configuration'
+    _csrf_token: 'TRUE'

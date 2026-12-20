@@ -102,7 +102,8 @@ final class ModelManager {
    * Node bundles a module declares.
    */
   public function bundles(string $module): array {
-    return array_keys($this->load($module)['types'] ?? []);
+    // Types marked "extends" only add fields to another feature's type.
+    return array_keys(array_filter($this->load($module)['types'] ?? [], static fn($t) => empty($t['extends'])));
   }
 
   /**
@@ -136,6 +137,9 @@ final class ModelManager {
 
     foreach ($model['types'] ?? [] as $bundle => $t) {
       $storage = $this->entityTypeManager->getStorage('node_type');
+      if (!empty($t['extends']) && !$storage->load($bundle)) {
+        continue;
+      }
       if (!$storage->load($bundle)) {
         $type = $storage->create([
           'type' => $bundle,

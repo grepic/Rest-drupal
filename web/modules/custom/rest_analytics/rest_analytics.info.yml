@@ -1,0 +1,9 @@
+name: Rest Analytics
+type: module
+description: 'Google Analytics 4 with Consent Mode v2: nothing is measured until the visitor agrees, unless the site turns the banner off.'
+package: Restaurant Site
+core_version_requirement: ^11
+dependencies:
+- rest_core:rest_core
+rest_group: Platform
+configure: rest_analytics.settings

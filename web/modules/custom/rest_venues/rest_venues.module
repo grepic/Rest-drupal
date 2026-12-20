@@ -83,6 +83,7 @@ function rest_venues_node_view(array &$build, NodeInterface $node, EntityViewDis
     return;
   }
   $sections = \Drupal::moduleHandler()->invokeAll('rest_venue_sections', [$node]);
+  \Drupal::moduleHandler()->alter('rest_venue_sections', $sections, $node);
   uasort($sections, static fn($a, $b) => ($a['weight'] ?? 0) <=> ($b['weight'] ?? 0));
   $weight = 100;
   foreach ($sections as $key => $section) {

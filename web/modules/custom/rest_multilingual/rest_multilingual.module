@@ -1,0 +1,102 @@
+<?php
+
+/**
+ * @file
+ * Makes every restaurant content type translatable.
+ */
+
+declare(strict_types=1);
+
+use Drupal\block\Entity\Block;
+use Drupal\language\Entity\ConfigurableLanguage;
+use Drupal\language\Entity\ContentLanguageSettings;
+
+/**
+ * Turns on translation for rest_* bundles and their text fields.
+ */
+function rest_multilingual_enable_translation(): void {
+  $manager = \Drupal::service('content_translation.manager');
+  $fields = \Drupal::service('entity_field.manager');
+  foreach (\Drupal::entityTypeManager()->getStorage('node_type')->loadMultiple() as $bundle => $type) {
+    if (!str_starts_with($bundle, 'rest_') || in_array($bundle, ['rest_request'], TRUE)) {
+      continue;
+    }
+    $settings = ContentLanguageSettings::loadByEntityTypeBundle('node', $bundle);
+    $settings->setLanguageAlterable(TRUE)->setDefaultLangcode('site_default')->save();
+    $manager->setEnabled('node', $bundle, TRUE);
+    foreach ($fields->getFieldDefinitions('node', $bundle) as $name => $def) {
+      if (!str_starts_with($name, 'field_')) {
+        continue;
+      }
+      // Text is translated; dates, numbers, references and files are shared.
+      $translatable = in_array($def->getType(), ['string', 'string_long', 'text_long', 'link', 'list_string'], TRUE);
+      $config = $def->getConfig($bundle);
+      if ($config->isTranslatable() !== $translatable) {
+        $config->setTranslatable($translatable)->save();
+      }
+    }
+  }
+  foreach (\Drupal::entityTypeManager()->getStorage('taxonomy_vocabulary')->loadMultiple() as $vid => $vocab) {
+    if (str_starts_with($vid, 'rest_')) {
+      ContentLanguageSettings::loadByEntityTypeBundle('taxonomy_term', $vid)->setLanguageAlterable(TRUE)->save();
+      $manager->setEnabled('taxonomy_term', $vid, TRUE);
+    }
+  }
+  \Drupal::service('router.builder')->setRebuildNeeded();
+}
+
+/**
+ * Places the language switcher in the default theme's header.
+ */
+function rest_multilingual_place_switcher(): void {
+  $theme = \Drupal::config('system.theme')->get('default');
+  $id = $theme . '_rest_language_switcher';
+  $regions = array_keys(system_region_list($theme));
+  if (Block::load($id) || !in_array('header', $regions, TRUE)) {
+    return;
+  }
+  Block::create([
+    'id' => $id,
+    'theme' => $theme,
+    'region' => 'header',
+    'plugin' => 'language_block:language_interface',
+    'settings' => ['label' => 'Language', 'label_display' => '0'],
+    'weight' => 10,
+    'dependencies' => ['enforced' => ['module' => ['rest_multilingual']]],
+  ])->save();
+}
+
+/**
+ * Adds English and German when the site has only one, makes content translatable and places the switcher.
+ */
+function rest_multilingual_setup(): void {
+  // Tourists in Czech restaurants read English and German most; add others
+  // in Configuration > Regional and language > Languages.
+  if (count(\Drupal::languageManager()->getLanguages()) < 2) {
+    foreach (['en', 'de'] as $code) {
+      if (!ConfigurableLanguage::load($code) && \Drupal::languageManager()->getDefaultLanguage()->getId() !== $code) {
+        ConfigurableLanguage::createFromLangcode($code)->save();
+      }
+    }
+  }
+  rest_multilingual_enable_translation();
+  rest_multilingual_place_switcher();
+}
+
+/**
+ * Implements hook_rest_models_built().
+ *
+ * Runs after a recipe, where hook_install() sees a syncing install.
+ */
+function rest_multilingual_rest_models_built(): void {
+  rest_multilingual_setup();
+}
+
+/**
+ * Implements hook_modules_installed().
+ */
+function rest_multilingual_modules_installed(array $modules, bool $is_syncing): void {
+  if (!$is_syncing && array_filter($modules, static fn($m) => str_starts_with($m, 'rest_') && $m !== 'rest_multilingual')) {
+    rest_multilingual_enable_translation();
+  }
+}

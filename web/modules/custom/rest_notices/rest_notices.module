@@ -1,0 +1,68 @@
+<?php
+
+/**
+ * @file
+ * Holiday hours, closures and banners.
+ */
+
+declare(strict_types=1);
+
+use Drupal\node\NodeInterface;
+
+/**
+ * Notices running today, or today and later with $upcoming.
+ *
+ * @return \Drupal\node\NodeInterface[]
+ */
+function rest_notices_active(?int $venue = NULL, ?string $day = NULL, bool $upcoming = FALSE): array {
+  $day ??= (new \DateTimeImmutable('now', new \DateTimeZone(date_default_timezone_get())))->format('Y-m-d');
+  return array_filter(rest_venues_items_for('rest_notice', $venue), static function (NodeInterface $n) use ($day, $upcoming): bool {
+    $from = (string) $n->get('field_notice_from')->value;
+    $to = (string) ($n->get('field_notice_to')->value ?: $from);
+    return $upcoming ? $to >= $day : ($from <= $day && $to >= $day);
+  });
+}
+
+/**
+ * Hours text for a notice.
+ */
+function rest_notices_hours(NodeInterface $n): string {
+  if ($n->get('field_notice_closed')->value) {
+    return (string) t('closed');
+  }
+  return trim($n->get('field_notice_opens')->value . '–' . $n->get('field_notice_closes')->value, '–');
+}
+
+/**
+ * Implements hook_page_top().
+ */
+function rest_notices_page_top(array &$page_top): void {
+  if (\Drupal::service('router.admin_context')->isAdminRoute()) {
+    return;
+  }
+  $banners = array_filter(rest_notices_active(), static fn(NodeInterface $n) => (bool) $n->get('field_notice_banner')->value);
+  $page_top['rest_notices'] = [
+    '#cache' => ['tags' => ['node_list'], 'max-age' => 3600],
+  ];
+  if ($banners) {
+    $page_top['rest_notices'] += [
+      '#theme' => 'item_list',
+      '#items' => array_map(static fn(NodeInterface $n) => $n->label(), array_values($banners)),
+      '#wrapper_attributes' => ['class' => ['rest-banner'], 'role' => 'status'],
+    ];
+  }
+}
+
+/**
+ * Implements hook_rest_venue_sections().
+ */
+function rest_notices_rest_venue_sections(NodeInterface $venue): array {
+  $items = [];
+  foreach (rest_notices_active((int) $venue->id(), NULL, TRUE) as $n) {
+    $from = (string) $n->get('field_notice_from')->value;
+    $to = (string) $n->get('field_notice_to')->value;
+    $dates = date('j. n.', strtotime($from)) . ($to && $to !== $from ? ' – ' . date('j. n.', strtotime($to)) : '');
+    $items[] = $dates . ' ' . rest_notices_hours($n) . ': ' . $n->label();
+  }
+  return $items ? ['today' => ['weight' => 0, 'title' => t('Holiday hours'), 'content' => ['#theme' => 'item_list', '#items' => $items, '#attributes' => ['class' => ['rest-special-hours']]]]] : [];
+}

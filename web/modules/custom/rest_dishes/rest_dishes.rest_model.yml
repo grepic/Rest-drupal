@@ -1,0 +1,36 @@
+types:
+  rest_dish:
+    label: Dish
+    label_plural: Dishes
+    description: A dish or drink on a menu.
+    fields:
+      menu:
+        type: post
+        label: Menu
+        bundle: rest_menu
+        required: true
+      section:
+        type: text
+        label: Section
+        help: E.g. Starters, Soups, Mains, Desserts. Dishes are grouped by it.
+      price:
+        type: text
+        label: Price
+        required: true
+      portion:
+        type: text
+        label: Portion
+        help: E.g. 150 g, 0,5 l.
+      allergens:
+        type: text
+        label: Allergens
+        help: Numbers 1–14, e.g. "1, 3, 7".
+      diet:
+        type: text
+        label: Diet labels
+        help: 'Any of: vegan, vegetarian, gluten_free, lactose_free, spicy.'
+      weight:
+        type: number
+        label: Order
+        help: Lower numbers come first.
+        hidden: true

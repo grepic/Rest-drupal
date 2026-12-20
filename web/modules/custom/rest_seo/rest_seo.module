@@ -1,0 +1,235 @@
+<?php
+
+/**
+ * @file
+ * Meta tags, Open Graph, structured data and a search check for venues.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Url;
+use Drupal\node\NodeInterface;
+use Drupal\rest_seo\OpeningHours;
+
+/**
+ * The node of the current page, if any.
+ */
+function rest_seo_current_node(): ?NodeInterface {
+  $node = \Drupal::routeMatch()->getParameter('node');
+  return $node instanceof NodeInterface && \Drupal::routeMatch()->getRouteName() === 'entity.node.canonical' ? $node : NULL;
+}
+
+/**
+ * A field's text value, or '' when the node lacks it.
+ */
+function rest_seo_value(NodeInterface $node, string $field): string {
+  return $node->hasField($field) ? trim((string) $node->get($field)->value) : '';
+}
+
+/**
+ * Description for a node: summary, tagline or the start of the body.
+ */
+function rest_seo_description(?NodeInterface $node): string {
+  if ($node) {
+    $text = rest_seo_value($node, 'field_rest_summary') ?: rest_seo_value($node, 'field_venue_tagline');
+    if ($text === '' && $node->hasField('field_rest_body')) {
+      $text = trim(preg_replace('/\s+/', ' ', strip_tags((string) $node->get('field_rest_body')->value)));
+    }
+    if ($text !== '') {
+      return mb_substr($text, 0, 160);
+    }
+  }
+  return (string) \Drupal::config('system.site')->get('slogan');
+}
+
+/**
+ * Structured data graph for the current page.
+ */
+function rest_seo_graph(?NodeInterface $node, bool $front): array {
+  $site = \Drupal::config('system.site');
+  $home = Url::fromRoute('<front>', [], ['absolute' => TRUE])->toString();
+  $org = ['@type' => 'Organization', 'name' => (string) $site->get('name'), 'url' => $home];
+  $url = static fn(NodeInterface $n) => $n->toUrl('canonical', ['absolute' => TRUE])->toString();
+  $graph = [];
+
+  if ($front && function_exists('rest_venues_all')) {
+    $org['subOrganization'] = array_values(array_map(static fn(NodeInterface $v) => [
+      '@type' => rest_seo_value($v, 'field_venue_kind') ?: 'Restaurant',
+      'name' => $v->label(),
+      'url' => $url($v),
+    ], rest_venues_all())) ?: NULL;
+    $graph[] = array_filter($org);
+  }
+  if (!$node) {
+    return $graph;
+  }
+
+  switch ($node->bundle()) {
+    case 'rest_venue':
+      $hours = rest_seo_value($node, 'field_venue_hours');
+      $item = [
+        '@type' => rest_seo_value($node, 'field_venue_kind') ?: 'Restaurant',
+        'name' => $node->label(),
+        'url' => $url($node),
+        'description' => rest_seo_description($node),
+        'telephone' => rest_seo_value($node, 'field_venue_phone'),
+        'email' => rest_seo_value($node, 'field_venue_email'),
+        'address' => rest_seo_value($node, 'field_venue_address') ? ['@type' => 'PostalAddress', 'streetAddress' => preg_replace('/\s*\n\s*/', ', ', rest_seo_value($node, 'field_venue_address'))] : NULL,
+        'hasMap' => $node->get('field_venue_map_url')->uri ?? NULL,
+        'sameAs' => array_values(array_filter([$node->get('field_venue_instagram')->uri ?? NULL, $node->get('field_venue_facebook')->uri ?? NULL])) ?: NULL,
+        'openingHoursSpecification' => OpeningHours::schema($hours) ?: NULL,
+        'parentOrganization' => $org,
+      ];
+      if (function_exists('rest_notices_active')) {
+        $special = [];
+        foreach (rest_notices_active((int) $node->id(), NULL, TRUE) as $n) {
+          $closed = (bool) $n->get('field_notice_closed')->value;
+          $special[] = array_filter([
+            '@type' => 'OpeningHoursSpecification',
+            'validFrom' => (string) $n->get('field_notice_from')->value,
+            'validThrough' => (string) ($n->get('field_notice_to')->value ?: $n->get('field_notice_from')->value),
+            'opens' => $closed ? '00:00' : (string) $n->get('field_notice_opens')->value,
+            'closes' => $closed ? '00:00' : (string) $n->get('field_notice_closes')->value,
+          ]);
+        }
+        $item['specialOpeningHoursSpecification'] = $special ?: NULL;
+      }
+      if (function_exists('rest_menus_current')) {
+        $menus = rest_menus_current((int) $node->id());
+        $item['hasMenu'] = $menus ? $url(reset($menus)) : NULL;
+      }
+      $graph[] = array_filter($item);
+      break;
+
+    case 'rest_menu':
+      $menu = ['@type' => 'Menu', 'name' => $node->label(), 'url' => $url($node)];
+      if (function_exists('rest_dishes_for_menu')) {
+        foreach (rest_dishes_for_menu((int) $node->id()) as $section => $dishes) {
+          $items = array_map(static function (NodeInterface $d): array {
+            $price = preg_replace('/[^\d,.]/', '', (string) $d->get('field_dish_price')->value);
+            return array_filter([
+              '@type' => 'MenuItem',
+              'name' => $d->label(),
+              'description' => rest_seo_value($d, 'field_rest_summary'),
+              'offers' => $price !== '' ? ['@type' => 'Offer', 'price' => str_replace(',', '.', $price), 'priceCurrency' => 'CZK'] : NULL,
+            ]);
+          }, $dishes);
+          $menu['hasMenuSection'][] = ['@type' => 'MenuSection', 'name' => $section !== '' ? $section : $node->label(), 'hasMenuItem' => $items];
+        }
+      }
+      $graph[] = $menu;
+      break;
+
+    case 'rest_event':
+      $venue = $node->hasField('field_event_venue') ? $node->get('field_event_venue')->entity : NULL;
+      $start = (string) $node->get('field_event_start')->value;
+      $end = (string) $node->get('field_event_end')->value;
+      $graph[] = array_filter([
+        '@type' => 'Event',
+        'name' => $node->label(),
+        'url' => $url($node),
+        'description' => rest_seo_description($node),
+        'startDate' => $start ? $start . 'Z' : NULL,
+        'endDate' => $end ? $end . 'Z' : NULL,
+        'eventStatus' => 'https://schema.org/EventScheduled',
+        'eventAttendanceMode' => 'https://schema.org/OfflineEventAttendanceMode',
+        'location' => $venue ? array_filter(['@type' => 'Place', 'name' => $venue->label(), 'address' => rest_seo_value($venue, 'field_venue_address')]) : NULL,
+        'organizer' => $org,
+      ]);
+      break;
+
+    case 'rest_job':
+      $venue = $node->hasField('field_job_venue') ? $node->get('field_job_venue')->entity : NULL;
+      $graph[] = array_filter([
+        '@type' => 'JobPosting',
+        'title' => $node->label(),
+        'description' => (string) ($node->get('field_rest_body')->value ?: rest_seo_description($node)),
+        'datePosted' => date('Y-m-d', (int) $node->getCreatedTime()),
+        'validThrough' => rest_seo_value($node, 'field_job_valid_through') ?: NULL,
+        'employmentType' => rest_seo_value($node, 'field_job_employment') ?: NULL,
+        'hiringOrganization' => $org,
+        'jobLocation' => $venue ? ['@type' => 'Place', 'address' => ['@type' => 'PostalAddress', 'streetAddress' => rest_seo_value($venue, 'field_venue_address')]] : NULL,
+      ]);
+      break;
+  }
+  return $graph;
+}
+
+/**
+ * Implements hook_page_attachments().
+ */
+function rest_seo_page_attachments(array &$attachments): void {
+  if (\Drupal::service('router.admin_context')->isAdminRoute()) {
+    return;
+  }
+  $node = rest_seo_current_node();
+  $front = \Drupal::service('path.matcher')->isFrontPage();
+  $site = (string) \Drupal::config('system.site')->get('name');
+  $desc = rest_seo_description($node);
+  $url = $node ? $node->toUrl('canonical', ['absolute' => TRUE])->toString() : Url::fromRoute('<current>', [], ['absolute' => TRUE])->toString();
+  $meta = [
+    'og:type' => $node && $node->bundle() === 'rest_venue' ? 'restaurant.restaurant' : 'website',
+    'og:title' => $node ? $node->label() : $site,
+    'og:url' => $url,
+    'og:site_name' => $site,
+    'og:locale' => str_replace('-', '_', \Drupal::languageManager()->getCurrentLanguage()->getId()),
+    'og:description' => $desc,
+  ];
+  if ($desc !== '') {
+    $attachments['#attached']['html_head'][] = [['#tag' => 'meta', '#attributes' => ['name' => 'description', 'content' => $desc]], 'rest_seo_description'];
+  }
+  foreach (array_filter($meta) as $property => $content) {
+    $attachments['#attached']['html_head'][] = [['#tag' => 'meta', '#attributes' => ['property' => $property, 'content' => $content]], 'rest_seo_' . str_replace(':', '_', $property)];
+  }
+  $graph = rest_seo_graph($node, $front);
+  if ($graph) {
+    $json = json_encode(['@context' => 'https://schema.org', '@graph' => $graph], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP);
+    $attachments['#attached']['html_head'][] = [['#tag' => 'script', '#attributes' => ['type' => 'application/ld+json'], '#value' => \Drupal\Core\Render\Markup::create($json)], 'rest_seo_jsonld'];
+  }
+  $attachments['#cache']['tags'][] = 'node_list';
+  $attachments['#cache']['contexts'][] = 'url.path';
+}
+
+/**
+ * What a venue is missing for good search results.
+ *
+ * @return string[]
+ */
+function rest_seo_check(NodeInterface $venue): array {
+  $issues = [];
+  if (mb_strlen(rest_seo_value($venue, 'field_rest_summary') ?: rest_seo_value($venue, 'field_venue_tagline')) < 50) {
+    $issues[] = (string) t('Write a summary or one-line description of at least 50 characters.');
+  }
+  if (!OpeningHours::parse(rest_seo_value($venue, 'field_venue_hours'))) {
+    $issues[] = (string) t('Write opening hours like "Mon–Fri 11:00–23:00" so search engines can read them.');
+  }
+  if (rest_seo_value($venue, 'field_venue_address') === '') {
+    $issues[] = (string) t('Fill in the address.');
+  }
+  if (rest_seo_value($venue, 'field_venue_phone') === '') {
+    $issues[] = (string) t('Fill in the phone number.');
+  }
+  if ($venue->get('field_venue_map_url')->isEmpty()) {
+    $issues[] = (string) t('Add the map link (Google Maps or Mapy.cz).');
+  }
+  return $issues;
+}
+
+/**
+ * Implements hook_form_BASE_FORM_ID_alter() for node_form.
+ */
+function rest_seo_form_node_form_alter(array &$form, FormStateInterface $form_state): void {
+  $node = $form_state->getFormObject()->getEntity();
+  if ($node->bundle() !== 'rest_venue' || $node->isNew()) {
+    return;
+  }
+  $issues = rest_seo_check($node);
+  $form['rest_seo'] = [
+    '#type' => 'details',
+    '#title' => t('Search check'),
+    '#group' => 'advanced',
+    '#open' => (bool) $issues,
+    'list' => $issues ? ['#theme' => 'item_list', '#items' => $issues] : ['#markup' => t('Everything search engines need is filled in.')],
+  ];
+}

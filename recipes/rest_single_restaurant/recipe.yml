@@ -1,7 +1,9 @@
 name: Single restaurant
-description: One venue with menus, daily menu, table reservations and gift vouchers.
+description: 'One venue with menus, daily menu, table reservations, gift vouchers, delivery links and analytics.'
 type: Site
 recipes:
 - rest_base
 install:
 - rest_vouchers
+- rest_ordering
+- rest_analytics

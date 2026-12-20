@@ -1,0 +1,38 @@
+<?php
+
+/**
+ * @file
+ * Upcoming events on venue pages.
+ */
+
+declare(strict_types=1);
+
+use Drupal\node\NodeInterface;
+
+/**
+ * Upcoming events for a venue (or all venues), soonest first.
+ *
+ * @return \Drupal\node\NodeInterface[]
+ */
+function rest_events_upcoming(?int $venue = NULL, int $count = 6): array {
+  $now = (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->format('Y-m-d\TH:i:s');
+  $events = array_filter(rest_venues_items_for('rest_event', $venue), static function (NodeInterface $e) use ($now): bool {
+    $end = (string) ($e->get('field_event_end')->value ?: $e->get('field_event_start')->value);
+    return $end >= $now;
+  });
+  uasort($events, static fn($a, $b) => strcmp((string) $a->get('field_event_start')->value, (string) $b->get('field_event_start')->value));
+  return array_slice($events, 0, $count, TRUE);
+}
+
+/**
+ * Implements hook_rest_venue_sections().
+ */
+function rest_events_rest_venue_sections(NodeInterface $venue): array {
+  $events = rest_events_upcoming((int) $venue->id());
+  if (!$events) {
+    return [];
+  }
+  $formatter = \Drupal::service('date.formatter');
+  $meta = static fn(NodeInterface $e) => $formatter->format((new \DateTimeImmutable((string) $e->get('field_event_start')->value, new \DateTimeZone('UTC')))->getTimestamp(), 'medium') . ($e->get('field_event_price')->value ? ' · ' . $e->get('field_event_price')->value : '');
+  return ['events' => ['weight' => 25, 'title' => t('Coming up'), 'content' => rest_venues_cards($events, $meta)]];
+}

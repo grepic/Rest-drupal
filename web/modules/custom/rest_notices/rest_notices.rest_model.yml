@@ -1,0 +1,32 @@
+types:
+  rest_notice:
+    label: Notice
+    label_plural: Notices and holiday hours
+    description: Holiday hours, a closure or an announcement.
+    fields:
+      venue:
+        type: post
+        label: Venue
+        bundle: rest_venue
+        help: Leave empty if it applies to all venues.
+      from:
+        type: date
+        label: From
+        required: true
+      to:
+        type: date
+        label: To
+        help: Leave empty for one day.
+      closed:
+        type: checkbox
+        label: Closed on these days
+      opens:
+        type: text
+        label: Opens
+        help: E.g. 12:00
+      closes:
+        type: text
+        label: Closes
+      banner:
+        type: checkbox
+        label: Show the title as a banner on every page while it runs

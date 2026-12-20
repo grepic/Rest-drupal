@@ -1,0 +1,10 @@
+name: Rest Ordering
+type: module
+description: Delivery and takeaway links (Wolt, Foodora, Bolt Food, own e-shop), pickup
+  hours and an outside table booking system on each venue.
+package: Restaurant Site
+core_version_requirement: ^11
+dependencies:
+- rest_core:rest_core
+- rest_venues:rest_venues
+rest_group: Sales

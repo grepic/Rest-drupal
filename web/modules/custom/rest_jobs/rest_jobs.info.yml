@@ -1,0 +1,9 @@
+name: Rest Jobs
+type: module
+description: Jobs at the venues with JobPosting structured data.
+package: Restaurant Site
+core_version_requirement: ^11
+dependencies:
+- rest_core:rest_core
+- rest_venues:rest_venues
+rest_group: Content

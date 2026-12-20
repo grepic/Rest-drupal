@@ -1,0 +1,29 @@
+types:
+  rest_event:
+    label: Event
+    label_plural: Events
+    description: An event at a venue.
+    path: events
+    sort:
+      field: start
+      order: ASC
+    upcoming: start
+    fields:
+      venue:
+        type: post
+        label: Venue
+        bundle: rest_venue
+        help: Leave empty if it applies to all venues.
+      start:
+        type: datetime
+        label: Starts
+        required: true
+      end:
+        type: datetime
+        label: Ends
+      price:
+        type: text
+        label: Price
+      booking_url:
+        type: url
+        label: Tickets or booking

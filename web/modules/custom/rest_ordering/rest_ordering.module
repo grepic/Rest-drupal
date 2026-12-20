@@ -1,0 +1,53 @@
+<?php
+
+/**
+ * @file
+ * Delivery links, takeaway hours and outside booking on venue pages.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Url;
+use Drupal\node\NodeInterface;
+
+/**
+ * Implements hook_rest_venue_sections().
+ */
+function rest_ordering_rest_venue_sections(NodeInterface $venue): array {
+  $services = ['wolt' => 'Wolt', 'foodora' => 'Foodora', 'bolt_food' => 'Bolt Food', 'eshop' => ''];
+  $links = [];
+  foreach ($services as $key => $name) {
+    $field = 'field_venue_order_' . $key;
+    if ($venue->hasField($field) && !$venue->get($field)->isEmpty()) {
+      $links[] = [
+        '#type' => 'link',
+        '#title' => $name ? t('Order on @service', ['@service' => $name]) : t('Order online'),
+        '#url' => Url::fromUri((string) $venue->get($field)->uri),
+        '#attributes' => ['class' => ['rest-button'], 'rel' => 'noopener'],
+      ];
+    }
+  }
+  $pickup = $venue->hasField('field_venue_pickup_hours') ? (string) $venue->get('field_venue_pickup_hours')->value : '';
+  if (!$links && $pickup === '') {
+    return [];
+  }
+  $content = ['links' => ['#type' => 'container', '#attributes' => ['class' => ['rest-actions']]] + $links];
+  if ($pickup !== '') {
+    $content['pickup'] = ['#type' => 'html_tag', '#tag' => 'p', '#value' => t('Takeaway pickup:') . ' ' . nl2br(htmlspecialchars($pickup)), '#attributes' => ['class' => ['rest-meta']]];
+  }
+  return ['order' => ['weight' => 15, 'title' => t('Delivery and takeaway'), 'content' => $content]];
+}
+
+/**
+ * Implements hook_rest_venue_sections_alter().
+ */
+function rest_ordering_rest_venue_sections_alter(array &$sections, NodeInterface $venue): void {
+  if (isset($sections['book']) && $venue->hasField('field_venue_booking_url') && !$venue->get('field_venue_booking_url')->isEmpty()) {
+    $sections['book']['content'] = [
+      '#type' => 'link',
+      '#title' => t('Book online'),
+      '#url' => Url::fromUri((string) $venue->get('field_venue_booking_url')->uri),
+      '#attributes' => ['class' => ['rest-button'], 'rel' => 'noopener'],
+    ];
+  }
+}

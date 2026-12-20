@@ -1,0 +1,31 @@
+types:
+  rest_job:
+    label: Job
+    label_plural: Jobs
+    description: A job opening.
+    path: jobs
+    sort:
+      field: title
+      order: ASC
+    fields:
+      venue:
+        type: post
+        label: Venue
+        bundle: rest_venue
+        help: Leave empty if it applies to all venues.
+      employment:
+        type: select
+        label: Type
+        options:
+          FULL_TIME: Full time
+          PART_TIME: Part time
+          TEMPORARY: Seasonal or temporary
+      pay:
+        type: text
+        label: Pay
+      apply_email:
+        type: email
+        label: Apply by email
+      valid_through:
+        type: date
+        label: Open until

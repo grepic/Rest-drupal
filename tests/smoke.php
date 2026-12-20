@@ -123,6 +123,67 @@ $ok(!$etm->getStorage('node_type')->load('rest_apartment'), 'apartments removed 
 \Drupal::service('module_installer')->install(['rest_apartments']);
 $ok((bool) $etm->getStorage('node_type')->load('rest_apartment'), 'apartments back after switching on');
 
+// 8. Dishes, events, holiday hours, delivery, jobs, SEO.
+foreach (['rest_dish', 'rest_event', 'rest_notice', 'rest_job'] as $t) {
+  $ok((bool) $etm->getStorage('node_type')->load($t), "node type $t");
+}
+foreach (['field_venue_order_wolt', 'field_venue_booking_url', 'field_venue_pickup_hours', 'field_dish_allergens', 'field_notice_banner'] as $f) {
+  $ok((bool) $etm->getStorage('field_storage_config')->load("node.$f"), "field $f");
+}
+$ok(!$etm->getStorage('view')->load('rest_dish') && !$etm->getStorage('view')->load('rest_notice'), 'no listing of dishes or notices');
+$ok((bool) $etm->getStorage('view')->load('rest_event'), 'events listing');
+$main = current($etm->getStorage('node')->loadByProperties(['type' => 'rest_menu', 'title' => 'Main menu']));
+$mk(['type' => 'rest_dish', 'title' => 'Svíčková', 'field_dish_menu' => $main->id(), 'field_dish_section' => 'Mains', 'field_dish_price' => '289 Kč', 'field_dish_portion' => '150 g', 'field_dish_allergens' => '1, 3, 7, 9', 'field_dish_weight' => 2]);
+$mk(['type' => 'rest_dish', 'title' => 'Garlic soup', 'field_dish_menu' => $main->id(), 'field_dish_section' => 'Soups', 'field_dish_price' => '79 Kč', 'field_dish_diet' => 'vegetarian', 'field_dish_allergens' => '1, 7', 'field_dish_weight' => 1]);
+$groups = rest_dishes_for_menu((int) $main->id());
+$ok(array_keys($groups) === ['Soups', 'Mains'], 'dishes grouped in order: ' . json_encode(array_keys($groups)));
+$html = (string) \Drupal::service('renderer')->renderInIsolation($etm->getViewBuilder('node')->view($main, 'full'));
+$ok(str_contains($html, 'Svíčková') && str_contains($html, '289 Kč') && str_contains($html, '1, 3, 7, 9') && str_contains($html, 'Celery'), 'menu page lists dishes, prices and allergen legend');
+
+$mk(['type' => 'rest_event', 'title' => 'Wine tasting', 'field_event_venue' => $bistro->id(), 'field_event_start' => gmdate('Y-m-d\TH:i:s', time() + 7 * 86400), 'field_event_price' => '590 Kč']);
+$mk(['type' => 'rest_event', 'title' => 'Past jazz night', 'field_event_venue' => $bistro->id(), 'field_event_start' => '2001-01-01T19:00:00']);
+$ok(array_values(array_map(static fn($e) => $e->label(), rest_events_upcoming((int) $bistro->id()))) === ['Wine tasting'], 'only upcoming events');
+$mk(['type' => 'rest_notice', 'title' => 'Closed for Christmas Eve', 'field_notice_from' => $today, 'field_notice_closed' => 1, 'field_notice_banner' => 1]);
+$ok(count(rest_notices_active((int) $bistro->id())) === 1, 'notice for all venues applies to the venue');
+$top = [];
+rest_notices_page_top($top);
+$ok(str_contains((string) \Drupal::service('renderer')->renderInIsolation($top), 'Closed for Christmas Eve'), 'banner on every page');
+
+$bistro->set('field_venue_order_wolt', 'https://wolt.com/cs/cze/prague/restaurant/bistro-nord')->set('field_venue_pickup_hours', 'Daily 11–21')->save();
+$build = $etm->getViewBuilder('node')->view($bistro, 'full');
+$html = (string) \Drupal::service('renderer')->renderInIsolation($build);
+foreach (['Holiday hours', 'Delivery and takeaway', 'Coming up'] as $h) {
+  $ok(str_contains($html, ">$h</h2>"), "venue section: $h");
+}
+$ok(strpos($html, '>Holiday hours</h2>') < strpos($html, '>Menus</h2>') && strpos($html, '>Coming up</h2>') < strpos($html, '>Gift vouchers</h2>'), 'new sections in place');
+$ok(str_contains($html, 'Order on Wolt') && str_contains($html, 'Wine tasting') && str_contains($html, 'name="website"'), 'order button, event and booking form');
+$bistro->set('field_venue_booking_url', 'https://booking.example/bistro')->save();
+$html = (string) \Drupal::service('renderer')->renderInIsolation($etm->getViewBuilder('node')->view($bistro, 'full'));
+$ok(str_contains($html, 'https://booking.example/bistro') && !str_contains($html, 'name="website"'), 'outside booking link replaces the form');
+
+$job = $mk(['type' => 'rest_job', 'title' => 'Cook', 'field_job_venue' => $bistro->id(), 'field_job_employment' => 'FULL_TIME']);
+$bistro->set('field_venue_hours', "Po–Pá 11:00–23:00\nSo 12:00–23:00")->save();
+$graph = rest_seo_graph($bistro, FALSE);
+$ok(($graph[0]['@type'] ?? '') === 'Restaurant' && count($graph[0]['openingHoursSpecification'] ?? []) === 2 && !empty($graph[0]['specialOpeningHoursSpecification']), 'Restaurant structured data with opening and holiday hours');
+$menuGraph = rest_seo_graph($main, FALSE);
+$ok(($menuGraph[0]['hasMenuSection'][1]['hasMenuItem'][0]['offers']['price'] ?? '') === '289', 'Menu structured data with prices');
+$ok((rest_seo_graph($job, FALSE)[0]['@type'] ?? '') === 'JobPosting', 'JobPosting structured data');
+$front = rest_seo_graph(NULL, TRUE);
+$ok(($front[0]['@type'] ?? '') === 'Organization' && count($front[0]['subOrganization']) === 2, 'Organization with venues on the front page');
+$ok(in_array('Fill in the phone number.', rest_seo_check($bistro), TRUE) && !in_array('Fill in the address.', rest_seo_check($bistro), TRUE), 'search check lists what is missing');
+
+// 9. Newsletter, analytics, languages.
+$nl = \Drupal::service('rest_newsletter.manager');
+\Drupal::state()->set('system.test_mail_collector', []);
+$ok($nl->subscribe('host@example.cz', ['news', 'menu']) === '', 'newsletter sign-up accepted');
+$row = $nl->find('host@example.cz');
+$ok($row && $row['status'] === 'pending' && count(\Drupal::state()->get('system.test_mail_collector', [])) === 1, 'confirm email sent');
+$ok(array_keys($nl->lists()) === ['news', 'menu', 'offers'], 'restaurant newsletter topics');
+$ok(\Drupal::config('rest_analytics.settings')->get('consent') === 'banner', 'analytics waits for consent');
+$langs = array_keys(\Drupal::languageManager()->getLanguages());
+$ok(in_array('de', $langs, TRUE) && count($langs) >= 2, 'second language added: ' . implode(',', $langs));
+$ok(\Drupal::service('content_translation.manager')->isEnabled('node', 'rest_dish') && !\Drupal::service('content_translation.manager')->isEnabled('node', 'rest_request'), 'dishes translatable, reservations not');
+
 echo "$checks checks, $failures failures\n";
 if ($failures) {
   throw new \RuntimeException("$failures smoke check(s) failed.");

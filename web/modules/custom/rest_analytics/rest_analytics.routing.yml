@@ -1,0 +1,7 @@
+rest_analytics.settings:
+  path: '/admin/config/restaurant/analytics'
+  defaults:
+    _form: '\Drupal\rest_analytics\Form\SettingsForm'
+    _title: 'Analytics'
+  requirements:
+    _permission: 'administer site configuration'

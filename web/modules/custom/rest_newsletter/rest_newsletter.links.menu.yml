@@ -1,0 +1,5 @@
+rest_newsletter.admin:
+  title: 'Email updates'
+  description: 'Topics, subscribers and CSV export.'
+  route_name: rest_newsletter.admin
+  parent: rest_core.features

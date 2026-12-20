@@ -1,0 +1,9 @@
+name: Rest Newsletter
+type: module
+description: 'Email updates sign-up with topic lists, double opt-in, one-click unsubscribe, CSV export and an optional webhook to Mailchimp, Ecomail, SmartEmailing or any mailing tool.'
+package: Restaurant Site
+core_version_requirement: ^11
+dependencies:
+- rest_core:rest_core
+rest_group: Engagement
+configure: rest_newsletter.admin
