@@ -1,0 +1,63 @@
+# TODO – šablony pro restaurace (Rest-wordpress, Rest-drupal, Rest-next)
+
+Kontrolní seznam všeho, co je hotové a co ještě chybí. Výchozí trh jsou USA.
+Odškrtávat průběžně. Jména skutečných podniků sem nepatří (repozitáře jsou veřejné).
+
+Legenda: **WP** = Rest-wordpress, **D** = Rest-drupal, **N** = Rest-next.
+
+## 1. Funkce (pluginy a moduly, které jdou zapnout a vypnout)
+
+### Hotovo
+- [x] Trh USA jako výchozí: USD, 9 hlavních US alergenů, 12hodinový čas, otevírací doba „Mon thru Thu 11am–10pm“; přepínač na EU a CZ – WP, D, N
+- [x] Pryč Wolt, Foodora, Bolt Food; místo nich vlastní online objednávky (Toast, Square, ChowNow, Olo) jako první, pak DoorDash, Uber Eats, Grubhub a ezCater – WP, D, N
+- [x] Rezervace vlastním formulářem nebo přes OpenTable, Resy, Tock, SevenRooms, Yelp; čekací listina, vyzvednutí u auta (curbside) – WP, D, N
+- [x] Menu: brunch, lunch, dinner, happy hour, kids, dezerty, nápoje, catering, denní a sezónní, s časem podávání a PDF – WP, D, N
+- [x] Jídla s cenou, porcí, kaloriemi, dietami (vegan, gluten free, dairy free, halal, kosher…), „Contains: milk, wheat“, upozornění na alergie, syrové jídlo a věta o 2 000 kaloriích – WP, D, N
+- [x] Dárkové karty (eGift, fyzické, zůstatek) – WP, D, N
+- [x] Catering: balíčky, pro kolik lidí, cena za osobu, minimum, předstih, objednávka nebo poptávka – WP, D, N
+- [x] Soukromé akce a pronájem (private dining, minimum útraty) – WP, D, N
+- [x] Recenze: odkazy na Google, Yelp, Tripadvisor, OpenTable jen na skutečné domény, citace hostů jen se souhlasem – WP, D, N
+- [x] Věrnostní program (Toast, Square, Thanx, Punchh) – WP, D, N
+- [x] Akce, práce (JobPosting), sváteční otevírací doba s bannerem, newsletter, GA4 se souhlasem, SEO se strukturovanými daty (Restaurant, Menu, OrderAction, kuchyně, cenová hladina) – WP, D, N
+- [x] Angličtina a španělština, anglické adresy stránek, americké ukázkové podniky – N (WP a D obsah přes Polylang/WPML a Content Translation)
+- [x] Profily a recepty: single restaurant, restaurant group, fast casual, bar and events, full – WP, D
+
+### Chybí
+- [ ] Synchronizace menu z pokladny (Toast, Square, Clover API), aby se ceny neopisovaly ručně – WP, D, N
+- [ ] Vložené objednávky a rezervace (widget OpenTable/Resy/Toast na stránce) jako volba vedle odkazu – WP, D, N
+- [ ] Filtr menu podle alergenů a diet („bez arašídů“, „vegan“) – N, WP, D
+- [ ] „Otevřeno teď / zavírá v 22:00“ podle otevírací doby a svátků – N, WP, D
+- [ ] Fotogalerie a Instagram bez sledovacích skriptů – WP, D, N
+- [ ] Synchronizace otevírací doby s Google Business Profile – WP, D
+- [ ] QR kód na menu ke stolům – WP, D, N
+- [ ] Překlad rozhraní pluginů a modulů do španělštiny (.po, interface translation) – WP, D
+- [ ] Anglické ukázkové podniky a menu i ve WP a Drupalu (seed příkaz), teď jen v N – WP, D
+- [ ] Plná výživová tabulka pro řetězce (sodík, tuky) jako volitelné pole – WP, D, N
+- [ ] Apartmány: kontrola textů pro US trh nebo vypnout ve výchozích profilech (v single restaurant už vypnuté) – WP, D
+
+## 2. Testy a kvalita
+- [x] Unit a integrační testy WP (PHPUnit s MySQL), phpcs – WP
+- [x] Smoke test instalace z receptu (353 kontrol) – D
+- [x] Vitest (80 testů), build a kontrola stránek v CI včetně „Contains: Milk“ a „Order online“ – N
+- [ ] Automatický test přístupnosti (axe nebo Pa11y) a Lighthouse CI – N, WP, D
+- [ ] Playwright: rezervace, objednávka, přepnutí jazyka, menu na mobilu – N, WP, D
+
+## 3. Infrastruktura a provoz
+- [ ] Repozitáře přepnout na soukromé (jen Marek v nastavení GitHubu)
+- [ ] Hosting: Next na Vercelu nebo Node v Dockeru; WordPress na WP Engine, Kinsta nebo VPS; Drupal na Pantheonu nebo VPS
+- [ ] Jedna instalace pro více restaurací (multisite nebo více webů z jednoho repozitáře) a postup na spuštění nového podniku do hodiny
+- [ ] Prostředí staging a produkce, nasazení z GitHub Actions
+- [ ] Domény restaurací, DNS, TLS, přesměrování starého webu (redirect mapa)
+- [ ] CDN (Cloudflare) a optimalizace obrázků
+- [ ] Zálohy denně mimo hosting a test obnovy
+- [ ] Monitoring dostupnosti a chyb (Sentry), upozornění
+- [ ] Odesílání rezervačních e-mailů (Postmark nebo SendGrid), SPF, DKIM, DMARC na doméně restaurace
+- [ ] Bezpečnostní aktualizace: zapnout Dependabot (otevírá automatické PR, proto až na Markovo ano)
+- [ ] Ochrana osobních údajů: zásady (CCPA pro Kalifornii), cookie lišta, doba uchování rezervací
+- [ ] Google Business Profile, Search Console a sitemap u každého spuštěného webu
+- [ ] Návod pro majitele restaurace: jak upravit menu, ceny, svátky a akce
+
+## 4. Obchod
+- [ ] Kontrolní seznam pro audit starého webu restaurace (SEO, mobil, menu jako text, objednávky, rezervace) pro telefonáty
+- [ ] Ceník: spuštění, měsíční správa, hosting
+- [ ] Demo web na vlastní doméně pro ukázky při volání
