@@ -28,3 +28,13 @@ rest_newsletter.export:
   requirements:
     _permission: 'administer site configuration'
     _csrf_token: 'TRUE'
+rest_newsletter.api:
+  path: '/api/rest/subscribe'
+  methods: [POST]
+  defaults:
+    _controller: '\Drupal\rest_newsletter\Controller\ApiController::subscribe'
+  requirements:
+    _permission: 'access content'
+    _format: 'json'
+  options:
+    no_cache: TRUE

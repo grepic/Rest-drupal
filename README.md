@@ -36,7 +36,7 @@ feature is its own module; a recipe picks the set for a kind of site.
 | rest_ordering | Wolt, Foodora, Bolt Food and own e-shop links, takeaway hours, outside table booking (Restu, Reservio, TheFork) |
 | rest_jobs | Job offers with JobPosting structured data |
 | rest_seo | Meta description, Open Graph, JSON-LD: Restaurant with opening hours read from plain text, Menu with prices, Event, JobPosting, Organization; a search check on the venue form |
-| rest_newsletter | Sign-up with topics, double opt-in, one-click unsubscribe, CSV export, webhook to Mailchimp or Ecomail |
+| rest_newsletter | Sign-up with topics, double opt-in, one-click unsubscribe, CSV export, webhook to Mailchimp or Ecomail; `POST /api/rest/subscribe?_format=json` for a headless frontend |
 | rest_analytics | Google Analytics 4 with Consent Mode v2 and a consent banner |
 | rest_multilingual | Translatable content (English and German added), language switcher, hreflang |
 

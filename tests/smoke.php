@@ -179,6 +179,11 @@ $ok($nl->subscribe('host@example.cz', ['news', 'menu']) === '', 'newsletter sign
 $row = $nl->find('host@example.cz');
 $ok($row && $row['status'] === 'pending' && count(\Drupal::state()->get('system.test_mail_collector', [])) === 1, 'confirm email sent');
 $ok(array_keys($nl->lists()) === ['news', 'menu', 'offers'], 'restaurant newsletter topics');
+$api = \Drupal\rest_newsletter\Controller\ApiController::create(\Drupal::getContainer());
+$res = $api->subscribe(Request::create('/api/rest/subscribe', 'POST', [], [], [], [], json_encode(['email' => 'guest@example.cz', 'lists' => ['menu']])));
+$ok($res->getStatusCode() === 422 && str_contains((string) $res->getContent(), 'consent_required'), 'API sign-up needs consent');
+$res = $api->subscribe(Request::create('/api/rest/subscribe', 'POST', [], [], [], [], json_encode(['email' => 'guest@example.cz', 'lists' => ['menu'], 'consent' => '1'])));
+$ok($res->getStatusCode() === 201 && ($nl->find('guest@example.cz')['status'] ?? '') === 'pending', 'API sign-up stored as pending');
 $ok(\Drupal::config('rest_analytics.settings')->get('consent') === 'banner', 'analytics waits for consent');
 $langs = array_keys(\Drupal::languageManager()->getLanguages());
 $ok(in_array('de', $langs, TRUE) && count($langs) >= 2, 'second language added: ' . implode(',', $langs));
