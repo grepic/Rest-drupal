@@ -310,7 +310,7 @@ final class ModelManager {
       }
       else {
         $name = self::fieldName($bundle, $sortField);
-        $opts['sorts'] = [$name . '_value' => ['id' => $name . '_value', 'table' => 'node__' . $name, 'field' => $name . '_value', 'plugin_id' => 'datetime', 'order' => $order, 'granularity' => 'second']];
+        $opts['sorts'] = [$name . '_value' => ['id' => $name . '_value', 'table' => 'node__' . $name, 'field' => $name . '_value', 'plugin_id' => in_array($t['fields'][$sortField]['type'] ?? '', ['date', 'datetime'], TRUE) ? 'datetime' : 'standard', 'order' => $order] + (in_array($t['fields'][$sortField]['type'] ?? '', ['date', 'datetime'], TRUE) ? ['granularity' => 'second'] : [])];
       }
     }
     if (!empty($t['upcoming'])) {
