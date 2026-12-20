@@ -294,6 +294,29 @@ if (!function_exists('rest_base_preprocess_html')) {
 rest_base_preprocess_html($vars);
 $ok(in_array((string) $vars['html_attributes']['data-design'], ['calm', 'bistro', 'night', 'fresh'], TRUE), 'page carries data-design');
 
+// Automatic SEO, alt text drafts and speed.
+$ok(\Drupal\rest_media\AltText::fromFilename('city-hall-at-sunset.jpg') === 'City hall at sunset', 'alt draft from a file name');
+$ok(\Drupal\rest_media\AltText::fromFilename('IMG_4821.jpg') === '' && \Drupal\rest_media\AltText::fromFilename('PXL_20261220_101530.jpg') === '', 'no alt draft from camera names');
+$ok(mb_strlen(\Drupal\rest_seo\AutoMeta::clip(str_repeat('word ', 60))) <= 155, 'descriptions are cut at 155 characters');
+$perf = \Drupal::config('system.performance');
+$ok($perf->get('css.preprocess') && $perf->get('js.preprocess') && (int) $perf->get('cache.page.max_age') > 0, 'aggregation and page cache on');
+$ok(\Drupal::moduleHandler()->moduleExists('page_cache') && \Drupal::moduleHandler()->moduleExists('big_pipe'), 'page cache and BigPipe on');
+foreach (\Drupal::entityTypeManager()->getStorage('image_style')->loadMultiple() as $style) {
+  $webp = FALSE;
+  foreach ($style->getEffects() as $effect) {
+    $webp = $webp || $effect->getPluginId() === 'image_convert';
+  }
+  $ok($webp, 'image style ' . $style->id() . ' saves WebP');
+}
+if (\Drupal\rest_seo\ShareImage::supported()) {
+  $share = \Drupal\rest_seo\ShareImage::url('Budget hearing on February 12', 'Meeting');
+  $real = \Drupal::service('file_system')->realpath('public://rest-share/' . basename(parse_url($share, PHP_URL_PATH)));
+  $size = $real ? getimagesize($real) : [0, 0];
+  $ok($size[0] === 1200 && $size[1] === 630, 'share image is 1200 by 630');
+}
+$sitemap = (new \Drupal\rest_seo\Controller\SitemapController())->build();
+$ok(str_contains((string) $sitemap->getContent(), '<urlset'), 'sitemap.xml builds');
+
 echo "$checks checks, $failures failures\n";
 if ($failures) {
   throw new \RuntimeException("$failures smoke check(s) failed.");

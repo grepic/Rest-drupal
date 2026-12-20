@@ -43,7 +43,9 @@ Built for US restaurants by default (USD, the 9 major allergens, 12-hour clock);
 | rest_reviews | "Review us" links to Google, Yelp, Tripadvisor, OpenTable and guest quotes that publish only with consent |
 | rest_loyalty | Rewards program block with a Join link to your POS loyalty (Toast, Square, Thanx, Punchh) |
 | rest_jobs | Job offers with JobPosting structured data |
-| rest_seo | Meta description, Open Graph, JSON-LD: Restaurant with opening hours read from plain text, Menu with USD prices and calories, OrderAction, cuisine and price range, Event, JobPosting, Organization; a search check on the venue form |
+| rest_seo | Meta description, Open Graph, JSON-LD: Restaurant with opening hours read from plain text, Menu with USD prices and calories, OrderAction, cuisine and price range, Event, JobPosting, Organization; a search check on the venue form; automatic titles with the content type, description and canonical link where missing, share image made from the title, X cards, breadcrumbs, /sitemap.xml with every language, and a Search and sharing box on node forms |
+| rest_media | Alt text drafted on save from the file name (or an AI service, optional), Content → Alt text to check for automatic alt text, missing alt text and videos that need captions |
+| rest_performance | Page cache for visitors (5 minutes), dynamic cache, BigPipe, CSS and JS aggregation, WebP for every image style, image fields shown through the large style |
 | rest_newsletter | Sign-up with topics, double opt-in, one-click unsubscribe, CSV export, webhook to Mailchimp or Ecomail; `POST /api/rest/subscribe?_format=json` for a headless frontend |
 | rest_analytics | Google Analytics 4 with Consent Mode v2 and a consent banner |
 | rest_multilingual | Translatable content (Spanish added), language switcher, hreflang |

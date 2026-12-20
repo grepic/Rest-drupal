@@ -1,0 +1,10 @@
+rest_media.review:
+  title: 'Alt text to check'
+  parent: system.admin_content
+  route_name: rest_media.review
+  weight: 20
+rest_media.settings:
+  title: 'Alt text drafts'
+  description: 'Optional AI drafts of alt text for new images.'
+  parent: system.admin_config_media
+  route_name: rest_media.settings

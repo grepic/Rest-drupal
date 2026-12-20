@@ -1,0 +1,6 @@
+rest_seo.sitemap:
+  path: '/sitemap.xml'
+  defaults:
+    _controller: '\Drupal\rest_seo\Controller\SitemapController::build'
+  requirements:
+    _access: 'TRUE'

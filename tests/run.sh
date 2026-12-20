@@ -16,7 +16,7 @@ test "$($DRUSH cget system.theme default --format=string)" = "rest_base"
 $DRUSH php:script tests/smoke.php
 # The everything recipe applies on top of a group site without errors.
 $DRUSH recipe ../recipes/rest_full
-$DRUSH pm:list --type=module --status=enabled --format=list | grep -c "^rest_" | grep -qx 23
+$DRUSH pm:list --type=module --status=enabled --format=list | grep -c "^rest_" | grep -qx 25
 # The Next.js front end reads a read-only JSON:API.
 $DRUSH recipe ../recipes/rest_headless
 test "$($DRUSH cget jsonapi.settings read_only --format=string)" = "1"

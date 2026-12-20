@@ -1,0 +1,14 @@
+rest_media.review:
+  path: '/admin/content/alt-text'
+  defaults:
+    _form: '\Drupal\rest_media\Form\ReviewForm'
+    _title: 'Alt text and captions to check'
+  requirements:
+    _permission: 'access content overview'
+rest_media.settings:
+  path: '/admin/config/media/rest-media'
+  defaults:
+    _form: '\Drupal\rest_media\Form\SettingsForm'
+    _title: 'Alt text drafts'
+  requirements:
+    _permission: 'administer site configuration'

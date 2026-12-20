@@ -21,6 +21,8 @@ install:
 - rest_dishes
 - rest_notices
 - rest_seo
+- rest_media
+- rest_performance
 config:
   actions:
     user.role.content_editor:

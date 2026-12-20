@@ -53,7 +53,7 @@ function rest_faq_rest_venue_sections(NodeInterface $venue): array {
   }
   $content = ['#type' => 'container', '#attributes' => ['class' => ['rest-faq']]];
   foreach ($items as $q) {
-    $content[] = ['#type' => 'details', '#title' => $q->label(), 'answer' => ['#type' => 'processed_text', '#text' => (string) $q->get('field_rest_body')->value, '#format' => (string) ($q->get('field_rest_body')->format ?: 'basic_html')]];
+    $content[] = ['#type' => 'details', '#title' => $q->label(), 'answer' => ['#type' => 'processed_text', '#text' => (string) $q->get('field_rest_body')->value, '#format' => (string) ($q->get('field_rest_body')->format ?: filter_fallback_format())]];
   }
   return ['faq' => ['weight' => 80, 'title' => t('Good to know'), 'content' => $content]];
 }
