@@ -1,0 +1,26 @@
+<?php
+
+/**
+ * @file
+ * Apartments section on venue pages.
+ */
+
+declare(strict_types=1);
+
+use Drupal\node\NodeInterface;
+
+/**
+ * Implements hook_rest_venue_sections().
+ */
+function rest_apartments_rest_venue_sections(NodeInterface $venue): array {
+  $items = rest_venues_items_for('rest_apartment', (int) $venue->id());
+  if (!$items) {
+    return [];
+  }
+  $meta = static function (NodeInterface $a): string {
+    $n = (int) $a->get('field_apartment_guests')->value;
+    $guests = $n ? (string) \Drupal::translation()->formatPlural($n, 'Up to 1 guest', 'Up to @count guests') : '';
+    return trim($guests . ' · ' . $a->get('field_apartment_price')->value, ' ·');
+  };
+  return ['apartments' => ['weight' => 50, 'title' => t('Stay with us'), 'content' => rest_venues_cards($items, $meta)]];
+}

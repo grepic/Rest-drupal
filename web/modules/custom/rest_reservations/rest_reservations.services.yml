@@ -1,0 +1,4 @@
+services:
+  rest_reservations.handler:
+    class: Drupal\rest_reservations\RequestHandler
+    arguments: ['@entity_type.manager', '@plugin.manager.mail', '@config.factory', '@language_manager', '@datetime.time']

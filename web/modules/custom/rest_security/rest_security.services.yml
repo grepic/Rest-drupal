@@ -1,0 +1,5 @@
+services:
+  rest_security.headers:
+    class: Drupal\rest_security\EventSubscriber\SecurityHeaders
+    tags:
+      - { name: event_subscriber }

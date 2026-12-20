@@ -1,0 +1,41 @@
+<?php
+
+/**
+ * @file
+ * Reservations: emails and the booking section on venue pages.
+ */
+
+declare(strict_types=1);
+
+use Drupal\node\NodeInterface;
+use Drupal\rest_reservations\Form\ReservationForm;
+
+/**
+ * Implements hook_mail().
+ */
+function rest_reservations_mail(string $key, array &$message, array $params): void {
+  $site = (string) \Drupal::config('system.site')->get('name');
+  if ($key === 'venue') {
+    $message['subject'] = '[' . $site . '] ' . $params['title'];
+    $message['body'] = $params['lines'];
+    $message['body'][] = $params['node']->toUrl('edit-form', ['absolute' => TRUE])->toString();
+    $message['headers']['Reply-To'] = $params['reply_to'];
+  }
+  elseif ($key === 'guest') {
+    $message['subject'] = (string) t('We received your request – @site', ['@site' => $site]);
+    $message['body'] = array_merge([(string) t('Thank you. We will confirm by email or phone as soon as we can. This is not yet a confirmation.'), ''], $params['lines']);
+  }
+}
+
+/**
+ * Implements hook_rest_venue_sections().
+ */
+function rest_reservations_rest_venue_sections(NodeInterface $venue): array {
+  return [
+    'book' => [
+      'weight' => 20,
+      'title' => t('Book a table'),
+      'content' => \Drupal::formBuilder()->getForm(ReservationForm::class, (int) $venue->id()),
+    ],
+  ];
+}

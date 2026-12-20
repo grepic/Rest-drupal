@@ -1,0 +1,34 @@
+types:
+  rest_apartment:
+    label: Apartment
+    label_plural: Apartments
+    description: An apartment or room to stay.
+    path: apartments
+    sort:
+      field: title
+      order: ASC
+    fields:
+      venue:
+        type: post
+        label: Venue
+        bundle: rest_venue
+        help: Leave empty if it applies to all venues.
+      guests:
+        type: number
+        label: Guests
+      beds:
+        type: text
+        label: Beds
+      area:
+        type: number
+        label: Size (m²)
+      amenities:
+        type: textarea
+        label: Amenities
+        help: One per line.
+      price:
+        type: text
+        label: Price per night
+      booking_url:
+        type: url
+        label: Booking link

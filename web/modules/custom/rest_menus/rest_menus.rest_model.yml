@@ -1,0 +1,35 @@
+types:
+  rest_menu:
+    label: Menu
+    label_plural: Menus
+    description: A menu of one venue or of all venues.
+    path: menu
+    sort:
+      field: title
+      order: ASC
+    fields:
+      venue:
+        type: post
+        label: Venue
+        bundle: rest_venue
+        help: Leave empty if it applies to all venues.
+      kind:
+        type: select
+        label: Kind
+        required: true
+        options:
+          a_la_carte: À la carte
+          daily: Daily menu
+          drinks: Drinks
+          seasonal: Seasonal
+          group: Group and event menu
+      file:
+        type: attachment
+        label: PDF
+      valid_from:
+        type: date
+        label: Valid from
+      valid_to:
+        type: date
+        label: Valid to
+        help: For a daily menu use the same day in both fields.

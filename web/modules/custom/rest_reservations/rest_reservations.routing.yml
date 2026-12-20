@@ -1,0 +1,17 @@
+rest_reservations.form:
+  path: '/reservation'
+  defaults:
+    _form: '\Drupal\rest_reservations\Form\ReservationForm'
+    _title: 'Book a table'
+  requirements:
+    _permission: 'access content'
+rest_reservations.api:
+  path: '/api/rest/requests'
+  methods: [POST]
+  defaults:
+    _controller: '\Drupal\rest_reservations\Controller\ApiController::submit'
+  requirements:
+    _permission: 'access content'
+    _format: 'json'
+  options:
+    no_cache: TRUE

@@ -1,0 +1,51 @@
+types:
+  rest_venue:
+    label: Venue
+    label_plural: Venues
+    description: A restaurant, bar or café of the group.
+    path: venues
+    sort:
+      field: title
+      order: ASC
+    fields:
+      kind:
+        type: select
+        label: Kind
+        options:
+          Restaurant: Restaurant
+          BarOrPub: Bar or pub
+          CafeOrCoffeeShop: Café
+          Winery: Wine bar
+      tagline:
+        type: text
+        label: One-line description
+      address:
+        type: textarea
+        label: Address
+        required: true
+      phone:
+        type: tel
+        label: Phone
+      email:
+        type: email
+        label: Email
+      hours:
+        type: textarea
+        label: Opening hours
+        help: One line per day or group of days.
+      reservation_email:
+        type: email
+        label: Send reservations and inquiries to
+        hidden: true
+      map_url:
+        type: url
+        label: Map link
+      video_url:
+        type: url
+        label: Video (YouTube or Vimeo)
+      instagram:
+        type: url
+        label: Instagram
+      facebook:
+        type: url
+        label: Facebook

@@ -1,0 +1,15 @@
+name: 'Rest Base'
+type: theme
+description: 'Quiet, phone-first theme for restaurants and venue groups: reservations and vouchers one tap away, same sections on every venue page. Restyle through CSS custom properties.'
+package: 'Restaurant Site'
+core_version_requirement: ^11
+base theme: stable9
+libraries:
+  - rest_base/global
+regions:
+  header: Header
+  primary_menu: 'Primary menu'
+  highlighted: Highlighted
+  content: Content
+  sidebar: Sidebar
+  footer: Footer

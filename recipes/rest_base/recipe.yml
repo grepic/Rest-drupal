@@ -1,0 +1,15 @@
+name: Restaurant base
+description: Rest Core, security, venues, menus, reservations and the Rest Base theme. Every restaurant site starts here.
+type: Site
+install:
+- rest_core
+- rest_security
+- rest_venues
+- rest_menus
+- rest_reservations
+- rest_base
+config:
+  actions:
+    system.theme:
+      simpleConfigUpdate:
+        default: rest_base

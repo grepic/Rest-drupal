@@ -1,0 +1,30 @@
+<?php
+
+/**
+ * @file
+ * Gift vouchers section on venue pages.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Url;
+use Drupal\node\NodeInterface;
+
+/**
+ * Implements hook_rest_venue_sections().
+ */
+function rest_vouchers_rest_venue_sections(NodeInterface $venue): array {
+  $vouchers = rest_venues_items_for('rest_voucher', (int) $venue->id());
+  if (!$vouchers) {
+    return [];
+  }
+  $content = rest_venues_cards($vouchers, static fn(NodeInterface $v) => (string) $v->get('field_voucher_price')->value);
+  $content['order'] = [
+    '#type' => 'link',
+    '#title' => t('Order voucher'),
+    '#url' => Url::fromRoute('rest_reservations.form', [], ['query' => ['type' => 'voucher', 'venue' => $venue->id()]]),
+    '#attributes' => ['class' => ['rest-button']],
+    '#access' => \Drupal::moduleHandler()->moduleExists('rest_reservations'),
+  ];
+  return ['vouchers' => ['weight' => 30, 'title' => t('Gift vouchers'), 'content' => $content]];
+}

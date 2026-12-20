@@ -1,0 +1,9 @@
+name: Rest Spaces
+type: module
+description: 'Venue hire: capacity, size, amenities, price and floor plan.'
+package: Restaurant Site
+core_version_requirement: ^11
+dependencies:
+- rest_core:rest_core
+- rest_venues:rest_venues
+rest_group: Sales

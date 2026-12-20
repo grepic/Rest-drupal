@@ -1,0 +1,98 @@
+<?php
+
+/**
+ * @file
+ * Venue pages: the same sections, in the same order, on every venue.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
+use Drupal\node\NodeInterface;
+
+/**
+ * Published venues in title order.
+ *
+ * @return \Drupal\node\NodeInterface[]
+ */
+function rest_venues_all(): array {
+  $storage = \Drupal::entityTypeManager()->getStorage('node');
+  $ids = $storage->getQuery()->accessCheck(TRUE)->condition('type', 'rest_venue')->condition('status', 1)->sort('title')->execute();
+  return $storage->loadMultiple($ids);
+}
+
+/**
+ * Items of a bundle that belong to a venue or to all venues.
+ *
+ * @return \Drupal\node\NodeInterface[]
+ */
+function rest_venues_items_for(string $bundle, ?int $venue): array {
+  $storage = \Drupal::entityTypeManager()->getStorage('node');
+  $ids = $storage->getQuery()->accessCheck(TRUE)->condition('type', $bundle)->condition('status', 1)->sort('title')->execute();
+  $field = 'field_' . preg_replace('/^rest_/', '', $bundle) . '_venue';
+  return array_filter($storage->loadMultiple($ids), static function (NodeInterface $n) use ($field, $venue): bool {
+    if (!$venue || !$n->hasField($field) || $n->get($field)->isEmpty()) {
+      return TRUE;
+    }
+    return (int) $n->get($field)->target_id === $venue;
+  });
+}
+
+/**
+ * Simple card list of nodes.
+ */
+function rest_venues_cards(array $nodes, callable $meta = NULL): array {
+  $items = [];
+  foreach ($nodes as $n) {
+    $items[] = [
+      '#type' => 'inline_template',
+      '#template' => '<h3><a href="{{ url }}">{{ title }}</a></h3>{% if meta %}<p class="rest-meta">{{ meta }}</p>{% endif %}{% if summary %}<p>{{ summary }}</p>{% endif %}',
+      '#context' => [
+        'url' => $n->toUrl()->toString(),
+        'title' => $n->label(),
+        'meta' => $meta ? $meta($n) : '',
+        'summary' => $n->hasField('field_rest_summary') ? (string) $n->get('field_rest_summary')->value : '',
+      ],
+    ];
+  }
+  return ['#theme' => 'item_list', '#items' => $items, '#attributes' => ['class' => ['rest-cards']]];
+}
+
+/**
+ * Implements hook_rest_venue_sections().
+ */
+function rest_venues_rest_venue_sections(NodeInterface $venue): array {
+  $others = array_filter(rest_venues_all(), static fn(NodeInterface $n) => (int) $n->id() !== (int) $venue->id());
+  if (!$others) {
+    return [];
+  }
+  return [
+    'more' => [
+      'weight' => 100,
+      'title' => t('Discover our other venues'),
+      'content' => rest_venues_cards($others, static fn(NodeInterface $n) => (string) $n->get('field_venue_tagline')->value),
+    ],
+  ];
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_view() for node.
+ */
+function rest_venues_node_view(array &$build, NodeInterface $node, EntityViewDisplayInterface $display, string $view_mode): void {
+  if ($node->bundle() !== 'rest_venue' || $view_mode !== 'full') {
+    return;
+  }
+  $sections = \Drupal::moduleHandler()->invokeAll('rest_venue_sections', [$node]);
+  uasort($sections, static fn($a, $b) => ($a['weight'] ?? 0) <=> ($b['weight'] ?? 0));
+  $weight = 100;
+  foreach ($sections as $key => $section) {
+    $build['rest_section_' . $key] = [
+      '#type' => 'container',
+      '#attributes' => ['class' => ['rest-section', 'rest-section--' . $key], 'id' => $key],
+      '#weight' => $weight++,
+      'title' => ['#type' => 'html_tag', '#tag' => 'h2', '#value' => $section['title']],
+      'content' => $section['content'],
+    ];
+  }
+  $build['#cache']['tags'][] = 'node_list';
+}

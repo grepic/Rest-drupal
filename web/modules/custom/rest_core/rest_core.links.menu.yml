@@ -1,0 +1,6 @@
+rest_core.features:
+  title: 'Restaurant Site features'
+  description: 'Switch rest_* features on or off and see which site profile fits.'
+  route_name: rest_core.features
+  parent: system.admin_config
+  weight: -20

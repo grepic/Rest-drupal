@@ -1,0 +1,7 @@
+name: Single restaurant
+description: One venue with menus, daily menu, table reservations and gift vouchers.
+type: Site
+recipes:
+- rest_base
+install:
+- rest_vouchers

@@ -1,0 +1,14 @@
+services:
+  rest_core.model:
+    class: Drupal\rest_core\ModelManager
+    arguments: ['@entity_type.manager', '@extension.list.module', '@entity_display.repository', '@module_handler']
+  rest_core.uninstall_validator:
+    class: Drupal\rest_core\FeatureUninstallValidator
+    arguments: ['@rest_core.model', '@entity_type.manager', '@string_translation']
+    tags:
+      - { name: module_install.uninstall_validator }
+  rest_core.recipe_subscriber:
+    class: Drupal\rest_core\EventSubscriber\RecipeSubscriber
+    arguments: ['@rest_core.model', '@module_handler']
+    tags:
+      - { name: event_subscriber }

@@ -1,0 +1,10 @@
+name: Rest Apartments
+type: module
+description: 'Apartments and rooms: guests, beds, size, amenities, price and booking
+  link.'
+package: Restaurant Site
+core_version_requirement: ^11
+dependencies:
+- rest_core:rest_core
+- rest_venues:rest_venues
+rest_group: Sales

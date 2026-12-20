@@ -1,0 +1,7 @@
+name: Bar and private events
+description: Bar or café that hires out its rooms: menus, reservations and venue hire.
+type: Site
+recipes:
+- rest_base
+install:
+- rest_spaces

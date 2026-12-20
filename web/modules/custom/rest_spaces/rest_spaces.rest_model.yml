@@ -1,0 +1,34 @@
+types:
+  rest_space:
+    label: Space
+    label_plural: Spaces for hire
+    description: A room or space for private events.
+    path: spaces
+    sort:
+      field: title
+      order: ASC
+    fields:
+      venue:
+        type: post
+        label: Venue
+        bundle: rest_venue
+        help: Leave empty if it applies to all venues.
+      capacity_seated:
+        type: number
+        label: Seated guests
+      capacity_standing:
+        type: number
+        label: Standing guests
+      area:
+        type: number
+        label: Size (m²)
+      amenities:
+        type: textarea
+        label: Amenities
+        help: One per line.
+      price:
+        type: text
+        label: Price
+      floorplan:
+        type: attachment
+        label: Floor plan

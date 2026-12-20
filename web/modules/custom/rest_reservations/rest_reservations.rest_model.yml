@@ -1,0 +1,51 @@
+types:
+  rest_request:
+    label: Reservation
+    label_plural: Reservations
+    description: A reservation or inquiry sent by a guest. Kept unpublished.
+    fields:
+      status:
+        type: select
+        label: Status
+        options:
+          new: New
+          confirmed: Confirmed
+          declined: Declined
+          done: Done
+      type:
+        type: select
+        label: Type
+        options:
+          table: Table
+          voucher: Voucher
+          rental: Venue hire
+          apartment: Apartment
+          other: Other
+      venue:
+        type: post
+        label: Venue
+        bundle: rest_venue
+      name:
+        type: text
+        label: Name
+      email:
+        type: email
+        label: Email
+      phone:
+        type: tel
+        label: Phone
+      date:
+        type: date
+        label: Date
+      time:
+        type: text
+        label: Time
+      people:
+        type: number
+        label: Guests
+      item:
+        type: text
+        label: Voucher, space or apartment
+      message:
+        type: textarea
+        label: Message

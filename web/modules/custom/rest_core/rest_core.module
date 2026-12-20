@@ -1,0 +1,36 @@
+<?php
+
+/**
+ * @file
+ * Rest Core: builds the content model of rest_* feature modules on install.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_modules_installed().
+ */
+function rest_core_modules_installed(array $modules, bool $is_syncing): void {
+  if ($is_syncing) {
+    return;
+  }
+  /** @var \Drupal\rest_core\ModelManager $manager */
+  $manager = \Drupal::service('rest_core.model');
+  // When rest_core itself is installed, pick up features that were already on.
+  if (in_array('rest_core', $modules, TRUE)) {
+    $modules = array_keys(\Drupal::moduleHandler()->getModuleList());
+  }
+  foreach ($modules as $module) {
+    $manager->install($module);
+  }
+}
+
+/**
+ * Implements hook_help().
+ */
+function rest_core_help(string $route_name): ?string {
+  if ($route_name === 'rest_core.features') {
+    return '<p>' . t('Each feature is a module. Switch features on or off on the Extend page, with "drush rest:enable / rest:disable", or apply a whole site profile with "drush rest:profile".') . '</p>';
+  }
+  return NULL;
+}

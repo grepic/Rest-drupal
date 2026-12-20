@@ -1,0 +1,49 @@
+<?php
+
+/**
+ * @file
+ * Shows only the menus that are valid today.
+ */
+
+declare(strict_types=1);
+
+use Drupal\node\NodeInterface;
+
+/**
+ * Whether a menu is valid on a day (Y-m-d strings, empty means open-ended).
+ */
+function rest_menus_is_current(string $from, string $to, string $day): bool {
+  return ($from === '' || $from <= $day) && ($to === '' || $to >= $day);
+}
+
+/**
+ * Menus valid on a day for a venue (its own plus those for all venues).
+ *
+ * @return \Drupal\node\NodeInterface[]
+ */
+function rest_menus_current(?int $venue, string $kind = '', ?string $day = NULL): array {
+  $day ??= (new \DateTimeImmutable('now', new \DateTimeZone(date_default_timezone_get())))->format('Y-m-d');
+  return array_filter(rest_venues_items_for('rest_menu', $venue), static function (NodeInterface $m) use ($kind, $day): bool {
+    if ($kind !== '' && $m->get('field_menu_kind')->value !== $kind) {
+      return FALSE;
+    }
+    return rest_menus_is_current((string) $m->get('field_menu_valid_from')->value, (string) $m->get('field_menu_valid_to')->value, $day);
+  });
+}
+
+/**
+ * Implements hook_rest_venue_sections().
+ */
+function rest_menus_rest_venue_sections(NodeInterface $venue): array {
+  $menus = rest_menus_current((int) $venue->id());
+  $daily = array_filter($menus, static fn(NodeInterface $m) => $m->get('field_menu_kind')->value === 'daily');
+  $content = [];
+  foreach ($daily as $m) {
+    $content['daily_' . $m->id()] = \Drupal::entityTypeManager()->getViewBuilder('node')->view($m, 'full');
+  }
+  $content['list'] = rest_venues_cards(array_diff_key($menus, $daily), static function (NodeInterface $m): string {
+    $file = $m->get('field_menu_file')->entity;
+    return $file ? (string) t('PDF available') : '';
+  });
+  return $menus ? ['menus' => ['weight' => 10, 'title' => t('Menus'), 'content' => $content]] : [];
+}

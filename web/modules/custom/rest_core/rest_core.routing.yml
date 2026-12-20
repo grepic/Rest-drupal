@@ -1,0 +1,7 @@
+rest_core.features:
+  path: '/admin/config/restaurant'
+  defaults:
+    _controller: '\Drupal\rest_core\Controller\FeaturesController::list'
+    _title: 'Restaurant Site features'
+  requirements:
+    _permission: 'administer modules'

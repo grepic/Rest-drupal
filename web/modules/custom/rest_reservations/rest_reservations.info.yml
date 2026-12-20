@@ -1,0 +1,10 @@
+name: Rest Reservations
+type: module
+description: Table reservations and inquiries in one phone-friendly form, email to
+  the venue, requests kept in the admin, JSON endpoint for a headless frontend.
+package: Restaurant Site
+core_version_requirement: ^11
+dependencies:
+- rest_core:rest_core
+- rest_venues:rest_venues
+rest_group: Core

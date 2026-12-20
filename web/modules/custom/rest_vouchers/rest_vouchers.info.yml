@@ -1,0 +1,10 @@
+name: Rest Vouchers
+type: module
+description: Gift vouchers with price and validity, ordered through the inquiry form
+  or an outside shop.
+package: Restaurant Site
+core_version_requirement: ^11
+dependencies:
+- rest_core:rest_core
+- rest_venues:rest_venues
+rest_group: Sales

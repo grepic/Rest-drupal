@@ -1,0 +1,9 @@
+name: Rest Venues
+type: module
+description: 'Venues of a restaurant group: contact, opening hours, map, video and
+  social links, "our other venues".'
+package: Restaurant Site
+core_version_requirement: ^11
+dependencies:
+- rest_core:rest_core
+rest_group: Core

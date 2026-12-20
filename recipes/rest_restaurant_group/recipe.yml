@@ -1,0 +1,9 @@
+name: Restaurant group
+description: Several venues under one brand with menus, reservations, vouchers, venue hire, apartments and links between venues.
+type: Site
+recipes:
+- rest_base
+install:
+- rest_vouchers
+- rest_spaces
+- rest_apartments

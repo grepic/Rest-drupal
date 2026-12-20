@@ -1,0 +1,24 @@
+{#
+/**
+ * @file
+ * Rest Base page layout: sticky header with booking and voucher buttons, main with id for the skip link, footer.
+ */
+#}
+<header class="rest-header" role="banner">
+  {{ page.header }}
+  {% if page.primary_menu %}<nav aria-label="{{ 'Main'|t }}">{{ page.primary_menu }}</nav>{% endif %}
+  <nav class="rest-actions" aria-label="{{ 'Quick actions'|t }}">
+    <a class="rest-button" href="{{ path('rest_reservations.form') }}">{{ 'Book a table'|t }}</a>
+    <a class="rest-button rest-button--accent" href="{{ path('rest_reservations.form', {}, {'query': {'type': 'voucher'}}) }}">{{ 'Gift vouchers'|t }}</a>
+  </nav>
+</header>
+{{ page.highlighted }}
+<div class="rest-main{{ page.sidebar ? ' rest-main--sidebar' }}">
+  <main id="main-content" tabindex="-1">
+    {{ page.content }}
+  </main>
+  {% if page.sidebar %}<aside aria-label="{{ 'Related'|t }}">{{ page.sidebar }}</aside>{% endif %}
+</div>
+<footer class="rest-footer" role="contentinfo">
+  {{ page.footer }}
+</footer>

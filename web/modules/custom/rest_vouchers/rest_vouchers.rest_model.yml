@@ -1,0 +1,25 @@
+types:
+  rest_voucher:
+    label: Voucher
+    label_plural: Gift vouchers
+    description: A gift voucher.
+    path: vouchers
+    sort:
+      field: title
+      order: ASC
+    fields:
+      venue:
+        type: post
+        label: Venue
+        bundle: rest_venue
+        help: Leave empty if it applies to all venues.
+      price:
+        type: text
+        label: Price
+        required: true
+      validity:
+        type: text
+        label: Validity
+      buy_url:
+        type: url
+        label: Buy online (outside shop)

@@ -1,0 +1,10 @@
+name: Rest Security
+type: module
+description: 'Hardening baseline: security headers, HSTS on HTTPS and no generator
+  tag.'
+package: Restaurant Site
+core_version_requirement: ^11
+dependencies:
+- rest_core:rest_core
+rest_group: Platform
+rest_required: true

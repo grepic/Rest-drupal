@@ -1,0 +1,31 @@
+<?php
+
+/**
+ * @file
+ * Venue hire section on venue pages.
+ */
+
+declare(strict_types=1);
+
+use Drupal\node\NodeInterface;
+
+/**
+ * Implements hook_rest_venue_sections().
+ */
+function rest_spaces_rest_venue_sections(NodeInterface $venue): array {
+  $spaces = rest_venues_items_for('rest_space', (int) $venue->id());
+  if (!$spaces) {
+    return [];
+  }
+  $meta = static function (NodeInterface $s): string {
+    $parts = [];
+    if ($n = (int) $s->get('field_space_capacity_seated')->value) {
+      $parts[] = (string) \Drupal::translation()->formatPlural($n, '1 seated', '@count seated');
+    }
+    if ($n = (int) $s->get('field_space_capacity_standing')->value) {
+      $parts[] = (string) \Drupal::translation()->formatPlural($n, '1 standing', '@count standing');
+    }
+    return implode(' · ', $parts);
+  };
+  return ['spaces' => ['weight' => 40, 'title' => t('Private events and venue hire'), 'content' => rest_venues_cards($spaces, $meta)]];
+}
