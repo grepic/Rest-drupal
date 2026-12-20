@@ -14,8 +14,8 @@
   --rest-on-primary: #ffffff;
   --rest-focus: #7a3b1d;
   --rest-error: #a4161a;
-  --rest-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --rest-heading-font: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  --rest-font: "Work Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --rest-heading-font: "Cormorant Garamond", Georgia, "Times New Roman", serif;
   --rest-heading: #1d1b18;
   --rest-header-bg: #fbf9f5;
   --rest-header-fg: #1d1b18;
@@ -40,8 +40,8 @@
   --rest-on-primary: #ffffff;
   --rest-focus: #3d2412;
   --rest-error: #a4161a;
-  --rest-font: "Avenir Next", Avenir, "Nunito Sans", "Segoe UI", system-ui, sans-serif;
-  --rest-heading-font: "Trebuchet MS", "Avenir Next", system-ui, sans-serif;
+  --rest-font: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --rest-heading-font: "Playfair Display", Georgia, "Times New Roman", serif;
   --rest-heading: #3d2412;
   --rest-header-bg: #fff8ee;
   --rest-header-fg: #3d2412;
@@ -66,8 +66,8 @@
   --rest-on-primary: #121212;
   --rest-focus: #d9b46a;
   --rest-error: #ff8a80;
-  --rest-font: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
-  --rest-heading-font: "Didot", "Bodoni 72", Georgia, serif;
+  --rest-font: "Jost", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --rest-heading-font: "Bodoni Moda", Georgia, "Times New Roman", serif;
   --rest-heading: #f5efe6;
   --rest-header-bg: #121212;
   --rest-header-fg: #ece7df;
@@ -92,8 +92,8 @@
   --rest-on-primary: #ffffff;
   --rest-focus: #ff6b2c;
   --rest-error: #b3261e;
-  --rest-font: Inter, "Segoe UI", Roboto, system-ui, sans-serif;
-  --rest-heading-font: "Arial Rounded MT Bold", "Nunito", "Segoe UI", system-ui, sans-serif;
+  --rest-font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --rest-heading-font: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --rest-heading: #0f3d2e;
   --rest-header-bg: #0f3d2e;
   --rest-header-fg: #ffffff;
