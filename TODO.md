@@ -54,7 +54,7 @@ Legenda: **WP** = Rest-wordpress, **D** = Rest-drupal, **N** = Rest-next.
 - [ ] Zálohy denně mimo hosting a test obnovy
 - [ ] Monitoring dostupnosti a chyb (Sentry), upozornění
 - [ ] Odesílání rezervačních e-mailů (Postmark nebo SendGrid), SPF, DKIM, DMARC na doméně restaurace
-- [ ] Bezpečnostní aktualizace: zapnout Dependabot (otevírá automatické PR, proto až na Markovo ano)
+- [x] Bezpečnostní aktualizace: Dependabot zapnutý 20. 12. na Markovo ano (balíčky týdně, nejvýš 5 PR; GitHub Actions měsíčně)
 - [ ] Ochrana osobních údajů: zásady (CCPA pro Kalifornii), cookie lišta, doba uchování rezervací
 - [ ] Google Business Profile, Search Console a sitemap u každého spuštěného webu
 - [ ] Návod pro majitele restaurace: jak upravit menu, ceny, svátky a akce
